@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wayne Currie | Network Security Professional</title>
+  <meta name="description" content="CCNA-certified Network Security Professional based in Kingston, Jamaica, supporting enterprise network security across 25 international markets.">
+  <link rel="canonical" href="https://waynecurrie.net/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0e14'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' fill='%2300d9ff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0a0e14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="Wayne Currie | Network Security Professional">
+  <meta property="og:description" content="Network security, enterprise routing and switching, firewall administration, ZTNA and security operations.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://waynecurrie.net/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Wayne Currie | Network Security Professional">
+  <meta name="twitter:description" content="Network security, enterprise routing and switching, firewall administration, ZTNA and security operations.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    // Apply theme before first paint; mark JS as available so .reveal only hides content when it can be shown again
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem('theme'); } catch (e) {}
+      var prefers = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      root.setAttribute('data-theme', stored === 'light' || stored === 'dark' ? stored : prefers);
+      root.classList.add('js');
+    })();
+  </script>
+
+  <style>
+    /* THEME TOKENS */
+    :root[data-theme="dark"] {
+      --bg:#0a0e14; --bg-soft:#0f141c; --bg-card:#121822; --bg-elev:#161e2a;
+      --border:#1c2535; --border-soft:#2a3548;
+      --text:#e6edf3; --text-soft:#9ba3b4; --text-mute:#7a8396;
+      --accent:#00d9ff; --accent-dim:rgba(0,217,255,0.08); --accent-bd:rgba(0,217,255,0.22);
+      --green:#00ff88; --amber:#ffb84d;
+      --shadow-1:0 4px 16px rgba(0,0,0,0.4);
+      --grid-line:rgba(0,217,255,0.025); --nav-bg:rgba(10,14,20,0.78);
+    }
+    :root[data-theme="light"] {
+      --bg:#fafaf7; --bg-soft:#f3f2ec; --bg-card:#ffffff; --bg-elev:#f6f5ef;
+      --border:#e3e0d6; --border-soft:#cfcbbe;
+      --text:#1a1d22; --text-soft:#525864; --text-mute:#6b717c;
+      --accent:#0087a6; --accent-dim:rgba(0,135,166,0.08); --accent-bd:rgba(0,135,166,0.28);
+      --green:#00a86b; --amber:#b86a00;
+      --shadow-1:0 4px 16px rgba(40,40,40,0.08);
+      --grid-line:rgba(0,153,187,0.04); --nav-bg:rgba(250,250,247,0.82);
+    }
+    :root {
+      --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+      --max:1180px;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:72px; }
+    body {
+      background:var(--bg); color:var(--text);
+      font-family:var(--sans); font-size:16px; line-height:1.6;
+      -webkit-font-smoothing:antialiased; overflow-x:hidden;
+      transition:background-color .3s ease, color .3s ease;
+    }
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size:56px 56px;
+    }
+    a:focus-visible, button:focus-visible {
+      outline:2px solid var(--accent); outline-offset:3px; border-radius:4px;
+    }
+    .skip-link {
+      position:fixed; top:-60px; left:16px; z-index:100;
+      background:var(--accent); color:var(--bg);
+      font-family:var(--mono); font-size:13px; padding:8px 14px; border-radius:6px;
+      text-decoration:none; transition:top .2s ease;
+    }
+    .skip-link:focus { top:12px; }
+    .container { max-width:var(--max); margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+    @media (max-width:600px) { .container { padding:0 20px; } }
+
+    /* NAV */
+    nav.topbar {
+      position:fixed; top:0; left:0; right:0; z-index:50;
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+      background:var(--nav-bg); border-bottom:1px solid transparent;
+      transition:border-color .3s ease, background-color .3s ease;
+    }
+    nav.topbar.scrolled { border-bottom-color:var(--border); }
+    nav.topbar .container { display:flex; justify-content:space-between; align-items:center; padding-top:14px; padding-bottom:14px; }
+    .brand { display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:14px; font-weight:500; color:var(--text); text-decoration:none; }
+    .brand-dot { width:9px; height:9px; background:var(--accent); border-radius:2px; }
+    .brand .path { color:var(--text-mute); }
+    .nav-right { display:flex; align-items:center; gap:22px; }
+    .nav-links { display:flex; gap:22px; list-style:none; }
+    .nav-links a { font-family:var(--mono); font-size:13px; color:var(--text-soft); text-decoration:none; transition:color .2s ease; }
+    .nav-links a:hover { color:var(--accent); }
+
+    .theme-toggle, .mobile-menu-toggle {
+      width:34px; height:34px; border-radius:8px; background:transparent;
+      border:1px solid var(--border-soft); color:var(--text-soft); cursor:pointer;
+      align-items:center; justify-content:center; transition:all .2s ease; padding:0;
+    }
+    .theme-toggle { display:inline-flex; }
+    .theme-toggle:hover, .mobile-menu-toggle:hover { color:var(--accent); border-color:var(--accent-bd); background:var(--accent-dim); }
+    .theme-toggle svg { width:16px; height:16px; }
+    .theme-toggle .sun-icon { display:none; }
+    [data-theme="light"] .theme-toggle .sun-icon { display:block; }
+    [data-theme="light"] .theme-toggle .moon-icon { display:none; }
+
+    .mobile-menu-toggle { display:none; }
+    .mobile-menu-toggle svg { width:18px; height:18px; }
+    .mobile-menu-toggle .close-icon { display:none; }
+    body.menu-open .mobile-menu-toggle .menu-icon { display:none; }
+    body.menu-open .mobile-menu-toggle .close-icon { display:block; }
+
+    @media (max-width:760px) {
+      .nav-links {
+        position:fixed; top:62px; left:0; right:0; flex-direction:column;
+        background:var(--bg); border-bottom:1px solid var(--border);
+        gap:0; padding:8px 0; z-index:40;
+        transform:translateY(-110%); visibility:hidden;
+        transition:transform .3s ease, visibility 0s linear .3s;
+      }
+      body.menu-open .nav-links { transform:translateY(0); visibility:visible; transition:transform .3s ease; }
+      .nav-links li { border-bottom:1px solid var(--border); }
+      .nav-links li:last-child { border-bottom:none; }
+      .nav-links a { display:block; padding:14px 28px; font-size:14px; }
+      .mobile-menu-toggle { display:inline-flex; }
+    }
+
+    /* HERO */
+    #hero { min-height:100vh; display:flex; align-items:center; padding:100px 0 60px; }
+    .hero-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:48px; align-items:center; }
+    @media (max-width:900px) {
+      .hero-grid { grid-template-columns:1fr; gap:36px; }
+      .hero-topology { order:-1; max-width:440px; margin:0 auto; width:100%; }
+    }
+    .hero-cmd { font-family:var(--mono); font-size:13px; margin-bottom:22px; }
+    .hero-cmd .prompt { color:var(--text-mute); }
+    .hero-cmd .cmd { color:var(--accent); }
+    .hero-cmd .out { color:var(--text-soft); display:block; margin-top:4px; }
+    h1.hero-title { font-size:clamp(2.2rem,5.2vw,4.2rem); line-height:1.05; font-weight:700; letter-spacing:-.035em; margin-bottom:14px; }
+    h1.hero-title .role { display:block; color:var(--accent); font-family:var(--mono); font-size:clamp(1rem,2.3vw,1.6rem); font-weight:500; letter-spacing:-.01em; margin-top:6px; }
+    .hero-sub { font-size:clamp(15px,1.4vw,17px); color:var(--text-soft); max-width:520px; margin-bottom:28px; }
+    .hero-actions { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px; }
+    .btn { font-family:var(--mono); font-size:13px; padding:11px 20px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:all .2s ease; cursor:pointer; border:none; }
+    .btn-primary { background:var(--accent); color:var(--bg); font-weight:600; }
+    .btn-primary:hover { filter:brightness(1.1); transform:translateY(-1px); }
+    .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--border-soft); }
+    .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+    .hero-stats { display:flex; gap:clamp(18px,3vw,28px); padding-top:22px; border-top:1px solid var(--border); font-family:var(--mono); font-size:12px; flex-wrap:wrap; }
+    .hero-stats .item { display:flex; flex-direction:column; gap:4px; }
+    .hero-stats .label { color:var(--text-mute); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+    .hero-stats .value.live::before {
+      content:''; display:inline-block; width:7px; height:7px; background:var(--green); border-radius:50%;
+      margin-right:6px; vertical-align:middle; animation:pulse 2s ease-in-out infinite; box-shadow:0 0 8px var(--green);
+    }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+
+    .hero-topology {
+      width:100%; aspect-ratio:1 / .85; background:var(--bg-soft); border:1px solid var(--border);
+      border-radius:12px; padding:16px; position:relative; overflow:hidden; box-shadow:var(--shadow-1);
+    }
+    .topo-header { display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11px; color:var(--text-mute); margin-bottom:8px; }
+    .topo-header .dots { display:flex; gap:5px; }
+    .topo-header .dots span { width:9px; height:9px; border-radius:50%; }
+    .topo-header .dots span:nth-child(1) { background:#ff5f56; }
+    .topo-header .dots span:nth-child(2) { background:#ffbd2e; }
+    .topo-header .dots span:nth-child(3) { background:#27c93f; }
+    .topo-canvas { width:100%; height:calc(100% - 24px); }
+    .topo-link { stroke:var(--border-soft); stroke-width:1.5; fill:none; }
+    .topo-link.active { stroke:var(--accent); opacity:.6; }
+    .topo-node-bg { fill:var(--bg-elev); stroke:var(--border-soft); stroke-width:1.5; }
+    .topo-node-bg.active { stroke:var(--accent); }
+    .topo-label { fill:var(--text-soft); font-family:'JetBrains Mono',monospace; font-size:9px; text-anchor:middle; }
+    .blink { animation:nodeBlink 3s ease-in-out infinite; }
+    .blink-2 { animation:nodeBlink 3s ease-in-out infinite .7s; }
+    .blink-3 { animation:nodeBlink 3s ease-in-out infinite 1.4s; }
+    @keyframes nodeBlink { 0%,90%,100% { opacity:.3; } 45%,55% { opacity:1; } }
+    .packet { fill:var(--accent); filter:drop-shadow(0 0 4px var(--accent)); }
+
+    /* SECTIONS */
+    section.block { padding:clamp(60px,8vw,90px) 0; border-top:1px solid var(--border); position:relative; }
+    .section-head { margin-bottom:clamp(32px,4vw,44px); }
+    .section-eyebrow { font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.15em; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+    .section-eyebrow::before { content:'//'; color:var(--text-mute); }
+    h2.section-title { font-size:clamp(1.7rem,3.5vw,2.4rem); font-weight:700; letter-spacing:-.03em; line-height:1.1; }
+
+    /* SNAPSHOT */
+    .snapshot-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    @media (max-width:800px) { .snapshot-grid { grid-template-columns:1fr; } }
+    .snap { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:20px 22px; transition:border-color .2s ease, transform .2s ease; }
+    .snap:hover { border-color:var(--accent-bd); transform:translateY(-2px); }
+    .snap-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .snap-icon { width:32px; height:32px; border-radius:8px; background:var(--accent-dim); border:1px solid var(--accent-bd); display:flex; align-items:center; justify-content:center; color:var(--accent); }
+    .snap-icon svg { width:16px; height:16px; }
+    .snap h3 { font-size:15px; font-weight:600; letter-spacing:-.01em; }
+    .snap-list { list-style:none; font-family:var(--mono); font-size:12px; color:var(--text-soft); line-height:1.9; }
+    .snap-list li::before { content:'> '; color:var(--accent); }
+
+    /* CARDS (experience and projects) */
+    .labs-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    @media (max-width:800px) { .labs-grid { grid-template-columns:1fr; } }
+    .lab { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; overflow:hidden; transition:border-color .2s ease; }
+    .lab:hover { border-color:var(--accent-bd); }
+    .lab-summary { padding:20px 22px; }
+    .lab-num { font-family:var(--mono); font-size:10px; color:var(--text-mute); letter-spacing:.12em; margin-bottom:10px; }
+    .lab h3 { font-size:17px; font-weight:600; letter-spacing:-.01em; line-height:1.3; margin-bottom:10px; }
+    .lab-tagline { font-size:13px; color:var(--text-soft); line-height:1.55; margin-bottom:14px; }
+    .lab-tech-mini { display:flex; flex-wrap:wrap; gap:5px; }
+    .lab-tech-mini .t { font-family:var(--mono); font-size:10px; padding:3px 8px; background:var(--bg-elev); border:1px solid var(--border-soft); color:var(--text-soft); border-radius:4px; }
+    .lab-link { display:inline-block; margin-top:16px; font-family:var(--mono); font-size:12px; color:var(--accent); text-decoration:none; }
+    .lab-link:hover { text-decoration:underline; }
+    .lab-detail { padding:0 22px 22px; border-top:1px dashed var(--border); }
+    .lab-detail ul { margin-top:16px; padding-left:18px; }
+    .lab-detail li, .lab-detail p { font-size:13.5px; color:var(--text-soft); line-height:1.65; }
+    .lab-detail li + li { margin-top:6px; }
+    .lab-detail p { margin-top:16px; }
+
+    /* QUALIFICATIONS */
+    .roadmap { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media (max-width:800px) { .roadmap { grid-template-columns:1fr; } }
+    .road-step { background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--green); border-radius:10px; padding:18px; transition:transform .2s ease, border-color .2s ease; }
+    .road-step:hover { transform:translateY(-2px); border-color:var(--accent-bd); border-left-color:var(--green); }
+    .road-step .status { font-family:var(--mono); font-size:10px; letter-spacing:.1em; margin-bottom:8px; color:var(--green); }
+    .road-step .name { font-size:15px; font-weight:600; margin-bottom:4px; line-height:1.25; }
+    .road-step .desc { font-family:var(--mono); font-size:11px; color:var(--text-mute); }
+
+    /* TECH STACK */
+    .stack-block { margin-bottom:32px; }
+    .stack-block:last-child { margin-bottom:0; }
+    .stack-block h3 { font-family:var(--mono); font-size:11px; color:var(--text-mute); letter-spacing:.15em; text-transform:uppercase; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .logo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+    .logo-card { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:22px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; transition:all .2s ease; min-height:110px; text-align:center; }
+    .logo-card:hover { border-color:var(--accent-bd); transform:translateY(-2px); box-shadow:var(--shadow-1); }
+    .logo-card .logo-text { font-weight:700; font-size:16px; color:var(--text-soft); letter-spacing:-.02em; transition:color .2s ease; }
+    .logo-card:hover .logo-text { color:var(--accent); }
+    .logo-card .logo-name { font-family:var(--mono); font-size:10px; color:var(--text-mute); letter-spacing:.08em; text-transform:uppercase; }
+
+    /* ABOUT */
+    .about-wrap { max-width:720px; }
+    .about-wrap p { font-size:clamp(16px,1.4vw,18px); color:var(--text-soft); line-height:1.7; }
+    .about-wrap p + p { margin-top:16px; }
+    .about-wrap p strong { color:var(--text); font-weight:600; }
+
+    /* CONTACT */
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:start; }
+    @media (max-width:800px) { .contact-grid { grid-template-columns:1fr; gap:32px; } }
+    .contact-blurb { font-size:clamp(15px,1.4vw,17px); color:var(--text-soft); line-height:1.7; margin-bottom:28px; }
+    .contact-info { list-style:none; }
+    .contact-info li { display:flex; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border); font-size:14px; gap:12px; }
+    .contact-info .k { font-family:var(--mono); font-size:12px; color:var(--text-mute); letter-spacing:.08em; text-transform:uppercase; flex-shrink:0; }
+    .contact-info .v, .contact-info .v a { color:var(--text); text-decoration:none; font-weight:500; text-align:right; word-break:break-word; }
+    .contact-info .v a:hover { color:var(--accent); }
+    .social-row { display:flex; gap:10px; }
+    .social { width:44px; height:44px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text-soft); text-decoration:none; transition:all .2s ease; }
+    .social:hover { color:var(--accent); border-color:var(--accent-bd); transform:translateY(-2px); box-shadow:var(--shadow-1); }
+    .social svg { width:18px; height:18px; }
+
+    /* FOOTER */
+    footer { border-top:1px solid var(--border); padding:26px 0; font-family:var(--mono); font-size:11px; color:var(--text-mute); letter-spacing:.05em; }
+
+    /* BACK TO TOP */
+    .back-to-top {
+      position:fixed; bottom:24px; right:24px; width:46px; height:46px; border-radius:50%;
+      background:var(--bg-card); border:1px solid var(--accent-bd); color:var(--accent);
+      display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:60;
+      opacity:0; visibility:hidden; transform:translateY(16px);
+      transition:opacity .3s ease, transform .3s ease, background .2s ease, color .2s ease, visibility 0s linear .3s;
+      box-shadow:var(--shadow-1); padding:0;
+    }
+    .back-to-top.visible { opacity:1; visibility:visible; transform:translateY(0); transition-delay:0s; }
+    .back-to-top:hover { background:var(--accent); color:var(--bg); }
+    .back-to-top svg { width:18px; height:18px; }
+    @media (max-width:600px) { .back-to-top { bottom:18px; right:18px; width:42px; height:42px; } }
+
+    /* Reveal only hides content when JS is running */
+    .js .reveal { opacity:0; transform:translateY(20px); transition:opacity .7s ease, transform .7s ease; }
+    .js .reveal.visible { opacity:1; transform:translateY(0); }
+
+    ::selection { background:var(--accent); color:var(--bg); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior:auto; }
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+      .js .reveal { opacity:1; transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#snapshot" class="skip-link">Skip to content</a>
+
+  <nav class="topbar" id="topbar" aria-label="Main">
+    <div class="container">
+      <a href="#hero" class="brand"><span class="brand-dot"></span>wcurrie<span class="path">/~</span></a>
+      <div class="nav-right">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#snapshot">./snapshot</a></li>
+          <li><a href="#experience">./experience</a></li>
+          <li><a href="#projects">./projects</a></li>
+          <li><a href="#qualifications">./qualifications</a></li>
+          <li><a href="#stack">./stack</a></li>
+          <li><a href="#about">./about</a></li>
+          <li><a href="#contact">./contact</a></li>
+        </ul>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button class="mobile-menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+  <!-- HERO -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-text">
+          <div class="hero-cmd">
+            <span class="prompt">$</span> <span class="cmd">whoami</span>
+            <span class="out">-&gt; network_security_professional / kingston_ja</span>
+          </div>
+          <h1 class="hero-title">
+            Hi, I'm Wayne.
+            <span class="role">&lt;Network Security Professional/&gt;</span>
+          </h1>
+          <p class="hero-sub">
+            CCNA-certified networking professional supporting enterprise network security across 25 international markets. Focused on firewall administration, routing and switching, ZTNA and security operations.
+          </p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn-primary">Get in touch →</a>
+            <a href="#projects" class="btn btn-ghost">View Projects</a>
+          </div>
+          <div class="hero-stats">
+            <div class="item"><span class="label">Status</span><span class="value live">Open to opportunities</span></div>
+            <div class="item"><span class="label">Location</span><span class="value">Kingston, JA</span></div>
+            <div class="item"><span class="label">Focus</span><span class="value">Cisco / Fortinet / Check Point</span></div>
+          </div>
+        </div>
+
+        <div class="hero-topology" role="img" aria-label="Animated network topology: one core router, two distribution switches and four VLANs">
+          <div class="topo-header">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span>topology.live</span>
+          </div>
+          <svg class="topo-canvas" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line class="topo-link active" x1="200" y1="60"  x2="100" y2="160"/>
+            <line class="topo-link active" x1="200" y1="60"  x2="300" y2="160"/>
+            <line class="topo-link"        x1="100" y1="160" x2="60"  y2="260"/>
+            <line class="topo-link"        x1="100" y1="160" x2="160" y2="260"/>
+            <line class="topo-link"        x1="300" y1="160" x2="240" y2="260"/>
+            <line class="topo-link"        x1="300" y1="160" x2="340" y2="260"/>
+            <line class="topo-link active" x1="100" y1="160" x2="300" y2="160"/>
+
+            <circle class="packet" r="3.5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M200,60 L100,160"/></circle>
+            <circle class="packet" r="3.5"><animateMotion dur="3.0s" repeatCount="indefinite" begin="0.6s" path="M200,60 L300,160"/></circle>
+            <circle class="packet" r="3" opacity="0.85"><animateMotion dur="2.2s" repeatCount="indefinite" begin="0.3s" path="M100,160 L300,160"/></circle>
+            <circle class="packet" r="2.8" opacity="0.7"><animateMotion dur="2.6s" repeatCount="indefinite" begin="1.1s" path="M300,160 L240,260"/></circle>
+            <circle class="packet" r="2.8" opacity="0.7"><animateMotion dur="2.4s" repeatCount="indefinite" begin="0.9s" path="M100,160 L160,260"/></circle>
+
+            <g class="blink">
+              <rect class="topo-node-bg active" x="170" y="40" width="60" height="40" rx="6"/>
+              <circle cx="200" cy="60" r="9" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--accent);"/>
+              <path d="M196,57 L200,53 L204,57 M196,63 L200,67 L204,63" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round" style="color:var(--accent);"/>
+            </g>
+            <text class="topo-label" x="200" y="98">CORE-RTR-01</text>
+
+            <g class="blink-2">
+              <rect class="topo-node-bg active" x="70" y="140" width="60" height="40" rx="6"/>
+              <g style="color:var(--accent);">
+                <line x1="84" y1="155" x2="116" y2="155" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="84" y1="161" x2="116" y2="161" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="84" y1="167" x2="116" y2="167" stroke="currentColor" stroke-width="1.4"/>
+                <polygon points="84,155 80,153 80,157" fill="currentColor"/>
+                <polygon points="116,161 120,159 120,163" fill="currentColor"/>
+                <polygon points="84,167 80,165 80,169" fill="currentColor"/>
+              </g>
+            </g>
+            <text class="topo-label" x="100" y="198">DIST-SW-01</text>
+
+            <g class="blink-3">
+              <rect class="topo-node-bg active" x="270" y="140" width="60" height="40" rx="6"/>
+              <g style="color:var(--accent);">
+                <line x1="284" y1="155" x2="316" y2="155" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="284" y1="161" x2="316" y2="161" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="284" y1="167" x2="316" y2="167" stroke="currentColor" stroke-width="1.4"/>
+                <polygon points="284,155 280,153 280,157" fill="currentColor"/>
+                <polygon points="316,161 320,159 320,163" fill="currentColor"/>
+                <polygon points="284,167 280,165 280,169" fill="currentColor"/>
+              </g>
+            </g>
+            <text class="topo-label" x="300" y="198">DIST-SW-02</text>
+
+            <g style="color:var(--text-mute);"><rect class="topo-node-bg" x="40" y="244" width="40" height="32" rx="4"/><rect x="50" y="252" width="20" height="14" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="55" y1="270" x2="65" y2="270" stroke="currentColor" stroke-width="1.2"/></g>
+            <text class="topo-label" x="60" y="290" style="font-size:8px;">VLAN-10</text>
+            <g style="color:var(--text-mute);"><rect class="topo-node-bg" x="140" y="244" width="40" height="32" rx="4"/><rect x="150" y="252" width="20" height="14" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="155" y1="270" x2="165" y2="270" stroke="currentColor" stroke-width="1.2"/></g>
+            <text class="topo-label" x="160" y="290" style="font-size:8px;">VLAN-20</text>
+            <g style="color:var(--text-mute);"><rect class="topo-node-bg" x="220" y="244" width="40" height="32" rx="4"/><rect x="230" y="252" width="20" height="14" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="235" y1="270" x2="245" y2="270" stroke="currentColor" stroke-width="1.2"/></g>
+            <text class="topo-label" x="240" y="290" style="font-size:8px;">VLAN-30</text>
+            <g style="color:var(--text-mute);"><rect class="topo-node-bg" x="320" y="244" width="40" height="32" rx="4"/><rect x="330" y="252" width="20" height="14" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="335" y1="270" x2="345" y2="270" stroke="currentColor" stroke-width="1.2"/></g>
+            <text class="topo-label" x="340" y="290" style="font-size:8px;">VLAN-40</text>
+
+            <text x="12" y="20" class="topo-label" style="text-anchor:start; font-size:9px; opacity:.6;">192.168.0.0/16 / OSPF area 0</text>
+            <circle cx="388" cy="16" r="3" fill="currentColor" style="color:var(--green);"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite"/></circle>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNAPSHOT -->
+  <section id="snapshot" class="block reveal">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">Capabilities</div>
+        <h2 class="section-title">What I work on.</h2>
+      </div>
+      <div class="snapshot-grid">
+        <div class="snap">
+          <div class="snap-head"><div class="snap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div><h3>Routing &amp; Switching</h3></div>
+          <ul class="snap-list"><li>VLANs &amp; 802.1Q trunking</li><li>Inter-VLAN routing</li><li>STP &amp; EtherChannel</li><li>OSPF &amp; static routing</li><li>ACLs and NAT/PAT</li></ul>
+        </div>
+        <div class="snap">
+          <div class="snap-head"><div class="snap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Network Security</h3></div>
+          <ul class="snap-list"><li>Firewall administration</li><li>Firewall policy configuration</li><li>Network segmentation</li><li>VPN technologies &amp; ZTNA</li><li>Security event investigation</li></ul>
+        </div>
+        <div class="snap">
+          <div class="snap-head"><div class="snap-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><h3>Infrastructure &amp; Operations</h3></div>
+          <ul class="snap-list"><li>Wireless AP deployment</li><li>VoIP/PBX configuration</li><li>IP camera &amp; NVR configuration</li><li>DNS, DHCP, NTP &amp; SNMP</li><li>SIEM monitoring &amp; log analysis</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="block reveal">
+    <div class="container">
+      <div class="section-head"><div class="section-eyebrow">Professional Experience</div><h2 class="section-title">Where I've contributed.</h2></div>
+      <div class="labs-grid">
+        <article class="lab">
+          <div class="lab-summary">
+            <div class="lab-num">JUL 2026 – PRESENT</div>
+            <h3>Network Security Specialist · Digicel Group</h3>
+            <p class="lab-tagline">Supporting enterprise network security infrastructure across 25 international markets.</p>
+            <div class="lab-tech-mini"><span class="t">Firewall Administration</span><span class="t">ZTNA</span><span class="t">Security Investigation</span><span class="t">Network Troubleshooting</span></div>
+          </div>
+          <div class="lab-detail">
+            <ul>
+              <li>Administer and support enterprise network security infrastructure across 25 international markets.</li>
+              <li>Investigate security alerts, suspicious activity and traffic anomalies to identify potential threats and support incident resolution.</li>
+              <li>Assist with firewall administration, security policy changes and network connectivity troubleshooting.</li>
+              <li>Collaborate with Network/IP teams and cross-functional stakeholders to investigate incidents and implement network security changes.</li>
+              <li>Support Zero Trust Network Access (ZTNA) operations, troubleshooting access issues and maintaining secure enterprise connectivity.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="lab">
+          <div class="lab-summary">
+            <div class="lab-num">JAN 2026 – JUL 2026</div>
+            <h3>Junior Network Engineer · Konnexx Services Limited</h3>
+            <p class="lab-tagline">Installed, configured, maintained and troubleshot multi-vendor wired and wireless network infrastructure.</p>
+            <div class="lab-tech-mini"><span class="t">LAN/WLAN</span><span class="t">VLANs</span><span class="t">VoIP/PBX</span><span class="t">QoS</span><span class="t">NVR</span></div>
+          </div>
+          <div class="lab-detail">
+            <ul>
+              <li>Installed, configured and maintained multi-vendor wired and wireless network infrastructure.</li>
+              <li>Troubleshot and resolved VLAN, LAN, VoIP/PBX, QoS and NVR connectivity issues within agreed SLAs.</li>
+              <li>Collaborated with clients and technical teams to resolve network incidents and support infrastructure maintenance.</li>
+              <li>Maintained network diagrams and configuration guides to support operational continuity and technical handovers.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="lab">
+          <div class="lab-summary">
+            <div class="lab-num">JAN 2023 – JUL 2023</div>
+            <h3>Computer Laboratory Technician · Seaside Primary School</h3>
+            <p class="lab-tagline">Maintained and troubleshot end-user computing equipment and local network connectivity.</p>
+            <div class="lab-tech-mini"><span class="t">Desktop Support</span><span class="t">Printers</span><span class="t">LAN Troubleshooting</span></div>
+          </div>
+          <div class="lab-detail">
+            <p>Maintained and troubleshot desktop systems, printers and LAN connectivity, resolving technical issues to support daily teaching and administrative operations.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="block reveal">
+    <div class="container">
+      <div class="section-head"><div class="section-eyebrow">Projects &amp; Research</div><h2 class="section-title">Hands-on work.</h2></div>
+      <div class="labs-grid">
+        <article class="lab"><div class="lab-summary"><div class="lab-num">PROJECT_01</div><h3>FortiGate Perimeter Security &amp; DMZ Lab</h3><p class="lab-tagline">Designed and implemented a three-zone FortiGate architecture (WAN, LAN, DMZ), configuring firewall policies and network segmentation to control traffic between security zones.</p><div class="lab-tech-mini"><span class="t">FortiGate</span><span class="t">Firewall Policies</span><span class="t">NAT</span><span class="t">DMZ</span></div><a class="lab-link" href="https://github.com/wayneocurrie/wayneocurrie/blob/main/network-security/fortigate-perimeter-security-dmz-lab.md" target="_blank" rel="noopener">View project documentation →</a></div></article>
+        <article class="lab"><div class="lab-summary"><div class="lab-num">PROJECT_02</div><h3>Multi-Area OSPF Enterprise Routing Lab</h3><p class="lab-tagline">Configured a hierarchical OSPF network with Area Border Routers, inter-area routing, passive interfaces and end-to-end route verification.</p><div class="lab-tech-mini"><span class="t">Cisco IOS</span><span class="t">OSPF</span><span class="t">IPv4</span><span class="t">Routing</span></div><a class="lab-link" href="https://github.com/wayneocurrie/wayneocurrie/blob/main/network-security/multi-area-ospf-enterprise-routing-lab.md" target="_blank" rel="noopener">View project documentation →</a></div></article>
+        <article class="lab"><div class="lab-summary"><div class="lab-num">PROJECT_03</div><h3>VLAN Hopping: Switch Spoofing and DTP Abuse</h3><p class="lab-tagline">Security research into DTP trunk negotiation abuse, switchport verification and defensive Layer 2 configuration practices.</p><div class="lab-tech-mini"><span class="t">Cisco IOS</span><span class="t">VLANs</span><span class="t">DTP</span><span class="t">Layer 2 Security</span></div><a class="lab-link" href="https://github.com/wayneocurrie" target="_blank" rel="noopener">Find project on GitHub →</a></div></article>
+        <article class="lab"><div class="lab-summary"><div class="lab-num">PROJECT_04</div><h3>How to Secure IoT Devices</h3><p class="lab-tagline">A practical guide to reducing IoT attack surface through segmentation, secure authentication, firmware management, encrypted communications, NAC, SIEM monitoring and least privilege.</p><div class="lab-tech-mini"><span class="t">IoT Security</span><span class="t">VLANs</span><span class="t">NAC</span><span class="t">SIEM</span></div><a class="lab-link" href="https://github.com/wayneocurrie" target="_blank" rel="noopener">Find project on GitHub →</a></div></article>
+        <article class="lab"><div class="lab-summary"><div class="lab-num">PROJECT_05</div><h3>HackWiFi</h3><p class="lab-tagline">A Python-based wireless security toolkit for authorized Wi-Fi testing and controlled lab environments using Kali Linux and Aircrack-ng. Intended for use only on networks you own or have written permission to test.</p><div class="lab-tech-mini"><span class="t">Python</span><span class="t">Kali Linux</span><span class="t">Aircrack-ng</span><span class="t">Wireless Security</span></div><a class="lab-link" href="https://github.com/wayneocurrie/hackwifi" target="_blank" rel="noopener">Explore repository →</a></div></article>
+        <article class="lab"><div class="lab-summary"><div class="lab-num">PROJECT_06</div><h3>IPv4 Subnet Calculator</h3><p class="lab-tagline">A Python command-line utility that calculates network addresses, masks, CIDR prefixes, usable host ranges, broadcast addresses, block sizes and host counts.</p><div class="lab-tech-mini"><span class="t">Python</span><span class="t">IPv4</span><span class="t">CIDR</span><span class="t">Subnetting</span></div><a class="lab-link" href="https://github.com/wayneocurrie/SubnettingCalculator" target="_blank" rel="noopener">Explore repository →</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUALIFICATIONS -->
+  <section id="qualifications" class="block reveal">
+    <div class="container">
+      <div class="section-head"><div class="section-eyebrow">Qualifications</div><h2 class="section-title">Education &amp; certifications.</h2></div>
+      <div class="roadmap">
+        <div class="road-step"><div class="status">[*] CERTIFIED · NOV 2026</div><div class="name">Cisco Certified Network Associate (CCNA)</div><div class="desc">Cisco / 200-301</div></div>
+        <div class="road-step"><div class="status">[*] CERTIFIED · DEC 2024</div><div class="name">Fortinet Network Security Expert II (NSE 2)</div><div class="desc">Fortinet</div></div>
+        <div class="road-step"><div class="status">[*] COMPLETED · JUL 2026</div><div class="name">BSc Computer Networking &amp; Security</div><div class="desc">Cyber Security Major · UTech, Jamaica · GPA 3.28</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack" class="block reveal">
+    <div class="container">
+      <div class="section-head"><div class="section-eyebrow">Technical Skills</div><h2 class="section-title">Tools &amp; technologies.</h2></div>
+      <div class="stack-block"><h3>Networking &amp; Routing</h3><div class="logo-grid">
+        <div class="logo-card"><div class="logo-text">Cisco</div><div class="logo-name">Routing &amp; Switching</div></div>
+        <div class="logo-card"><div class="logo-text">Huawei</div><div class="logo-name">Network Infrastructure</div></div>
+        <div class="logo-card"><div class="logo-text">Ubiquiti</div><div class="logo-name">UniFi</div></div>
+      </div></div>
+      <div class="stack-block"><h3>Network Security</h3><div class="logo-grid">
+        <div class="logo-card"><div class="logo-text">Fortinet</div><div class="logo-name">FortiGate</div></div>
+        <div class="logo-card"><div class="logo-text">Check Point</div><div class="logo-name">Firewall Security</div></div>
+        <div class="logo-card"><div class="logo-text">Zscaler</div><div class="logo-name">ZTNA</div></div>
+      </div></div>
+      <div class="stack-block"><h3>Security Operations &amp; Monitoring</h3><div class="logo-grid">
+        <div class="logo-card"><div class="logo-text">Splunk</div><div class="logo-name">SIEM &amp; Log Analysis</div></div>
+        <div class="logo-card"><div class="logo-text">SentinelOne</div><div class="logo-name">Endpoint Security</div></div>
+        <div class="logo-card"><div class="logo-text">Syslog</div><div class="logo-name">Event Logging</div></div>
+      </div></div>
+      <div class="stack-block"><h3>Infrastructure</h3><div class="logo-grid">
+        <div class="logo-card"><div class="logo-text">Hikvision</div><div class="logo-name">IP Cameras &amp; NVR</div></div>
+        <div class="logo-card"><div class="logo-text">VoIP / PBX</div><div class="logo-name">Voice Infrastructure</div></div>
+        <div class="logo-card"><div class="logo-text">Wireless</div><div class="logo-name">Access Point Deployment</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="block reveal">
+    <div class="container">
+      <div class="section-head"><div class="section-eyebrow">About</div><h2 class="section-title">About.</h2></div>
+      <div class="about-wrap">
+        <p>I'm a <strong>Network Security Professional</strong> based in <strong>Kingston, Jamaica</strong>, with experience supporting enterprise network security infrastructure across <strong>25 international markets</strong>. My work spans firewall administration, routing and switching, network segmentation, Zero Trust Network Access (ZTNA), connectivity troubleshooting and security event investigation.</p>
+        <p>I hold a <strong>BSc in Computer Networking and Security, with a major in Cyber Security</strong>, and the <strong>Cisco CCNA</strong>. This portfolio documents practical networking and security labs, technical research and tools I've built.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="block reveal">
+    <div class="container">
+      <div class="section-head"><div class="section-eyebrow">Contact</div><h2 class="section-title">Contact.</h2></div>
+      <div class="contact-grid">
+        <div>
+          <p class="contact-blurb">Email me or find me on GitHub and LinkedIn.</p>
+          <div class="social-row">
+            <a href="mailto:wocurrie@proton.me" class="social" aria-label="Email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </a>
+            <a href="https://github.com/wayneocurrie" class="social" target="_blank" rel="noopener" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/wayne-currie" class="social" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+          </div>
+        </div>
+        <ul class="contact-info">
+          <li><span class="k">Email</span><span class="v"><a href="mailto:wocurrie@proton.me">wocurrie@proton.me</a></span></li>
+          <li><span class="k">Location</span><span class="v">Kingston, Jamaica</span></li>
+          <li><span class="k">GitHub</span><span class="v"><a href="https://github.com/wayneocurrie" target="_blank" rel="noopener">@wayneocurrie</a></span></li>
+          <li><span class="k">LinkedIn</span><span class="v"><a href="https://www.linkedin.com/in/wayne-currie" target="_blank" rel="noopener">/in/wayne-currie</a></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 Wayne Currie</div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    var topbar = document.getElementById('topbar');
+    var backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', function () {
+      topbar.classList.toggle('scrolled', window.scrollY > 40);
+      backToTop.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+    backToTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+    // Reveal on scroll (falls back to visible if IntersectionObserver is missing)
+    var reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.1 });
+      reveals.forEach(function (r) { obs.observe(r); });
+    } else {
+      reveals.forEach(function (r) { r.classList.add('visible'); });
+    }
+
+    // Theme toggle
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+
+    // Mobile menu
+    var menuToggle = document.getElementById('menuToggle');
+    function setMenu(open) {
+      document.body.classList.toggle('menu-open', open);
+      menuToggle.setAttribute('aria-expanded', String(open));
+    }
+    menuToggle.addEventListener('click', function () { setMenu(!document.body.classList.contains('menu-open')); });
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      a.addEventListener('click', function () { setMenu(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); menuToggle.focus(); }
+    });
+  </script>
+</body>
+</html>
