@@ -1,2 +1,346 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azure Hub-and-Spoke Network Architecture | Wayne Currie</title><link rel="stylesheet" href="../assets/style.css"></head><body><header><nav aria-label="Main navigation" class="wrap"><a class="logo" href="../index.html#home">WC<span>.</span></a><div class="navlinks"><a href="../index.html#home">Home</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></div></nav></header><main class="wrap"><div class="project-hero"><div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#projects">Projects</a> / Cloud Networking</div><div class="eyebrow">Project 01 · Cloud Networking</div><h1>Azure Hub-and-Spoke Network Architecture</h1><div class="status">Independent Azure lab · Full technical report</div></div><div class="report-layout"><aside class="toc"><div class="eyebrow">On this page</div><a href="#section-1">1. Executive Summary</a><a href="#section-2">2. Business Problem</a><a href="#section-3">3. Objectives and Scope</a><a href="#section-4">4. Technical Architecture</a><a href="#section-5">5. Design Decisions and Justification</a><a href="#section-9">6. Implementation</a><a href="#section-14">7. Testing and Validation</a><a href="#section-15">8. Troubleshooting</a><a href="#section-16">9. Security Considerations</a><a href="#section-17">10. Lessons Learned</a><a href="#section-18">11. Conclusion</a><a href="#section-19">12. References</a></aside><article class="report" id="lab-001"><div class="full-notes"><p class="" dir="auto"><strong>Author:</strong> Wayne Currie</p><h4 class="" dir="auto" id="section-1">1. Executive Summary</h4><p class="" dir="auto">This technical lab explored the implementation of a hub-and-spoke network architecture within Microsoft Azure using Virtual Network (VNet) peering.</p><p class="" dir="auto">The exercise focused on establishing private network connectivity between a central hub and two spoke networks while examining the default non-transitive behavior of VNet peering.</p><p class="" dir="auto">The lab provided practical exposure to cloud network architecture, connectivity validation and network segmentation.</p><h4 class="" dir="auto" id="section-2">2. Business Problem</h4><p class="" dir="auto">Organizations operating multiple workloads in cloud environments require structured network architectures that support scalability, connectivity and security.</p><p class="" dir="auto">Without appropriate network design, unrestricted connectivity between workloads can increase the risk of lateral movement and complicate network administration.</p><p class="" dir="auto">A hub-and-spoke architecture provides a foundation for separating workloads into distinct network segments while supporting centralized connectivity and, when additional services are deployed, centralized security management.</p><h4 class="" dir="auto" id="section-3">3. Objectives and Scope</h4><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Establish VNet peering between a hub and two spoke networks.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Examine network connectivity before and after peering.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Validate private network connectivity.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Examine the default connectivity limitations between spoke networks.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Develop practical experience with Azure virtual networking.</li></ul><p class="" dir="auto">Centralized firewall inspection, custom routing and hybrid connectivity were outside the documented implementation scope.</p><h4 class="" dir="auto" id="section-4">4. Technical Architecture</h4><p class="" dir="auto">Logical architecture reconstructed from lab evidence (not a portal export):</p><pre class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">vnet-spoke-1 (10.1.1.4) &lt;--&gt; vnet-hub (vm-hub) &lt;--&gt; vnet-spoke-2 (10.2.1.4)
-           No automatic spoke-to-spoke transit</code></pre><p class="" dir="auto">The lab consisted of three logical virtual networks: Hub VNet, Spoke 1 VNet and Spoke 2 VNet.</p><p class="" dir="auto">The hub was peered individually with each spoke. The topology demonstrates a foundational hub-and-spoke design in which the spoke networks have direct peering relationships with the hub but not with each other.</p><p class="" dir="auto"><strong>Evidence required:</strong> VNet address spaces, subnet configurations, virtual machine IP addresses and a verified architecture diagram.</p><h4 class="" dir="auto" id="section-5">5. Design Decisions and Justification</h4><h5 class="" dir="auto" id="section-6">Hub-and-Spoke Architecture</h5><p class="" dir="auto">The architecture separates workloads into individual virtual networks while providing a central network for shared connectivity. In enterprise environments, the hub may host shared services such as firewalls, VPN gateways and centralized management infrastructure.</p><h5 class="" dir="auto" id="section-7">VNet Peering</h5><p class="" dir="auto">VNet peering was selected to establish private connectivity between the virtual networks over Microsoft's network infrastructure.</p><h5 class="" dir="auto" id="section-8">Spoke Separation</h5><p class="" dir="auto">Direct peering between the spokes was not documented. This design illustrates the non-transitive nature of VNet peering and provides a foundation for controlled inter-network communication.</p><h4 class="" dir="auto" id="section-9">6. Implementation</h4><h5 class="" dir="auto" id="section-10">Phase 1: Baseline Connectivity Testing</h5><figure><button aria-label="Enlarge Figure 1. Baseline ICMP tests: 156/156 and 14/14 packets lost." class="zoom" type="button"><img alt="Figure 1. Baseline ICMP tests: 156/156 and 14/14 packets lost." loading="lazy" src="../assets/azure-hub-spoke-01.png"/></button><figcaption>Figure 1. Baseline ICMP tests: 156/156 and 14/14 packets lost.</figcaption></figure><p class="" dir="auto">Connectivity testing was initiated from the hub toward both spoke networks using ICMP. </p><h5 class="" dir="auto" id="section-11">Phase 2: Hub-to-Spoke 1 Peering</h5><figure><button aria-label="Enlarge Figure 2. Three pre-existing VNets in South Central US, in the Pluralsight lab subscription." class="zoom" type="button"><img alt="Figure 2. Three pre-existing VNets in South Central US, in the Pluralsight lab subscription." loading="lazy" src="../assets/azure-hub-spoke-02.png"/></button><figcaption>Figure 2. Three pre-existing VNets in South Central US, in the Pluralsight lab subscription.</figcaption></figure><figure><button aria-label="Enlarge Figure 3. Hub peering list initially contains zero entries." class="zoom" type="button"><img alt="Figure 3. Hub peering list initially contains zero entries." loading="lazy" src="../assets/azure-hub-spoke-03.png"/></button><figcaption>Figure 3. Hub peering list initially contains zero entries.</figcaption></figure><figure><button aria-label="Enlarge Figure 4. Remote peering peer-spoke1-hub; VNet access enabled, forwarded traffic unchecked." class="zoom" type="button"><img alt="Figure 4. Remote peering peer-spoke1-hub; VNet access enabled, forwarded traffic unchecked." loading="lazy" src="../assets/azure-hub-spoke-04.png"/></button><figcaption>Figure 4. Remote peering peer-spoke1-hub; VNet access enabled, forwarded traffic unchecked.</figcaption></figure><figure><button aria-label="Enlarge Figure 5. Local peering peer-hub-spoke1; access enabled, forwarded traffic and gateway options unchecked." class="zoom" type="button"><img alt="Figure 5. Local peering peer-hub-spoke1; access enabled, forwarded traffic and gateway options unchecked." loading="lazy" src="../assets/azure-hub-spoke-05.png"/></button><figcaption>Figure 5. Local peering peer-hub-spoke1; access enabled, forwarded traffic and gateway options unchecked.</figcaption></figure><figure><button aria-label="Enlarge Figure 6. Hub-side Spoke 1 peering Connected and Fully Synchronized." class="zoom" type="button"><img alt="Figure 6. Hub-side Spoke 1 peering Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-06.png"/></button><figcaption>Figure 6. Hub-side Spoke 1 peering Connected and Fully Synchronized.</figcaption></figure><figure><button aria-label="Enlarge Figure 7. Spoke 1 reciprocal peering Connected and Fully Synchronized." class="zoom" type="button"><img alt="Figure 7. Spoke 1 reciprocal peering Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-07.png"/></button><figcaption>Figure 7. Spoke 1 reciprocal peering Connected and Fully Synchronized.</figcaption></figure><p class="" dir="auto">The hub virtual network was accessed through the Azure portal.</p><p class="" dir="auto">Virtual Networks → vnet-hub → Settings → Peerings → Add</p><p class="" dir="auto">The peering relationship was subsequently reviewed from both participating virtual networks.</p><h5 class="" dir="auto" id="section-12">Phase 3: Hub-to-Spoke 2 Peering</h5><figure><button aria-label="Enlarge Figure 8. Both hub-side peerings Connected and Fully Synchronized." class="zoom" type="button"><img alt="Figure 8. Both hub-side peerings Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-08.png"/></button><figcaption>Figure 8. Both hub-side peerings Connected and Fully Synchronized.</figcaption></figure><figure><button aria-label="Enlarge Figure 9. Spoke 2 reciprocal peering Connected and Fully Synchronized." class="zoom" type="button"><img alt="Figure 9. Spoke 2 reciprocal peering Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-09.png"/></button><figcaption>Figure 9. Spoke 2 reciprocal peering Connected and Fully Synchronized.</figcaption></figure><p class="" dir="auto">The peering configuration process was repeated for the second spoke network. The resulting peering relationship was reviewed from the hub and Spoke 2.</p><h5 class="" dir="auto" id="section-13">Phase 4: Connectivity Validation</h5><figure><button aria-label="Enlarge Figure 10. Post-change ICMP: 3/3 and 4/4 replies, zero loss; mean RTT 1.619 and 1.937 ms." class="zoom" type="button"><img alt="Figure 10. Post-change ICMP: 3/3 and 4/4 replies, zero loss; mean RTT 1.619 and 1.937 ms." loading="lazy" src="../assets/azure-hub-spoke-10.png"/></button><figcaption>Figure 10. Post-change ICMP: 3/3 and 4/4 replies, zero loss; mean RTT 1.619 and 1.937 ms.</figcaption></figure><p class="" dir="auto">Private connectivity testing was performed following the creation of the peering relationships. A separate spoke-to-spoke ICMP test was performed to examine the default connectivity behavior.</p><h4 class="" dir="auto" id="section-14">7. Testing and Validation</h4><p class="" dir="auto"><strong>Screenshot review findings:</strong> The screenshots confirm the VNets were already provisioned in the guided lab. Both reciprocal peerings are connected and synchronized. ICMP reachability was restored, but SSH and spoke-to-spoke isolation were not independently demonstrated by screenshots. The small ping samples are not a performance benchmark.</p><div class="table-scroll"><table class="simple-table" dir="ltr"><thead class="simple-table-header"><tr dir="ltr"><th class="simple-table-header-color simple-table-header">Test</th><th class="simple-table-header-color simple-table-header">Expected Result</th><th class="simple-table-header-color simple-table-header">Documented Result</th></tr></thead><tbody><tr dir="ltr"><td class="">Hub-to-Spoke 1 connectivity after peering</td><td class="">Reachable, subject to security controls</td><td class="">Screenshot validation pending</td></tr><tr dir="ltr"><td class="">Hub-to-Spoke 2 connectivity after peering</td><td class="">Reachable, subject to security controls</td><td class="">Screenshot validation pending</td></tr><tr dir="ltr"><td class="">Peering configuration on both networks</td><td class="">Operational peering relationship</td><td class="">Reviewed according to original notes</td></tr><tr dir="ltr"><td class="">Spoke-to-spoke ICMP connectivity</td><td class="">No automatic transit through hub</td><td class="">Failure reported</td></tr></tbody></table></div><p class="" dir="auto">The reported spoke-to-spoke ICMP failure is consistent with non-transitive VNet peering. Additional route and application-level testing would strengthen this conclusion.</p><h4 class="" dir="auto" id="section-15">8. Troubleshooting</h4><p class="" dir="auto">Potential troubleshooting considerations include:</p><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Incorrect or incomplete peering configuration.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Overlapping virtual network address spaces.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Network Security Group restrictions.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Guest operating system firewall restrictions.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Missing or incorrect routes.</li></ul><p class="" dir="auto">These are recommended investigation areas, not additional incidents observed during the lab.</p><h4 class="" dir="auto" id="section-16">9. Security Considerations</h4><p class="" dir="auto">Network segmentation can reduce unnecessary connectivity between workloads. However, VNet peering is a connectivity mechanism rather than a centralized traffic inspection service.</p><p class="" dir="auto">A production implementation should consider Network Security Groups, controlled routing, centralized firewall inspection, monitoring and least-privilege access policies.</p><h4 class="" dir="auto" id="section-17">10. Lessons Learned</h4><p class="" dir="auto">The lab introduced the relationship between cloud network architecture and traditional enterprise network segmentation.</p><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Establishing connectivity between Azure virtual networks.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Understanding non-transitive peering.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Recognizing the importance of post-implementation testing.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Distinguishing network connectivity from security enforcement.</li></ul><h4 class="" dir="auto" id="section-18">11. Conclusion</h4><p class="" dir="auto">The exercise demonstrated the foundational configuration of an Azure hub-and-spoke network architecture.</p><p class="" dir="auto">The documented implementation provides a starting point for more advanced cloud network security projects involving centralized firewalls, custom routing and controlled workload communication.</p><h4 class="" dir="auto" id="section-19">12. References</h4><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Original Notion lab: Hub and spoke in Azure.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview">Microsoft Learn: Azure Virtual Network peering</a></li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke">Microsoft Azure Architecture Center: Hub-spoke network topology</a></li></ul></div><p></p></article></div><div class="pager"><a class="btn" href="../index.html#projects">← All projects</a><a class="btn" href="azure-nsg.html">Next project →</a></div></main><footer><div class="wrap">© 2026 Wayne Currie · Engineering Portfolio</div></footer><dialog id="image-viewer"><button id="close-image" type="button">Close ✕</button><img alt=""/><p></p></dialog><script>const viewer=document.getElementById('image-viewer');document.querySelectorAll('.zoom').forEach(b=>b.addEventListener('click',()=>{const im=b.querySelector('img');viewer.querySelector('img').src=im.src;viewer.querySelector('img').alt=im.alt;viewer.querySelector('p').textContent=im.alt;viewer.showModal()}));document.getElementById('close-image').onclick=()=>viewer.close();viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});</script></body></html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Azure Hub-and-Spoke Network Architecture | Wayne Currie</title>
+        <link rel="stylesheet" href="../assets/style.css">
+    </head>
+    <body>
+
+        <!-- Header -->
+        <header>
+            <nav aria-label="Main navigation" class="wrap">
+                <a class="logo" href="../index.html#home">WC<span>.</span></a>
+                <div class="navlinks">
+                    <a href="../index.html#home">Home</a>
+                    <a href="../index.html#projects">Projects</a>
+                    <a href="../index.html#about">About</a>
+                    <a href="../index.html#contact">Contact</a>
+                </div>
+            </nav>
+        </header>
+        <main class="wrap">
+
+            <!-- Project header -->
+            <div class="project-hero">
+                <div class="breadcrumb">
+                    <a href="../index.html">Home</a> / <a href="../index.html#projects">Projects</a> / Cloud Networking
+                </div>
+                <div class="eyebrow">
+                    Project 01 · Cloud Networking
+                </div>
+                <h1>Azure Hub-and-Spoke Network Architecture</h1>
+                <div class="status">
+                    Independent Azure lab · Full technical report
+                </div>
+            </div>
+
+            <!-- Report layout -->
+            <div class="report-layout">
+
+                <!-- Table of contents -->
+                <aside class="toc">
+                    <div class="eyebrow">
+                        On this page
+                    </div>
+                    <a href="#section-1">1. Executive Summary</a>
+                    <a href="#section-2">2. Business Problem</a>
+                    <a href="#section-3">3. Objectives and Scope</a>
+                    <a href="#section-4">4. Technical Architecture</a>
+                    <a href="#section-5">5. Design Decisions and Justification</a>
+                    <a href="#section-9">6. Implementation</a>
+                    <a href="#section-14">7. Testing and Validation</a>
+                    <a href="#section-15">8. Troubleshooting</a>
+                    <a href="#section-16">9. Security Considerations</a>
+                    <a href="#section-17">10. Lessons Learned</a>
+                    <a href="#section-18">11. Conclusion</a>
+                    <a href="#section-19">12. References</a>
+                </aside>
+                <article class="report" id="lab-001">
+
+                    <!-- Technical report -->
+                    <div class="full-notes">
+                        <p class="" dir="auto"><strong>Author:</strong> Wayne Currie</p>
+
+                        <h4 class="" dir="auto" id="section-1">1. Executive Summary</h4>
+                        <p class="" dir="auto">This technical lab explored the implementation of a hub-and-spoke network architecture within Microsoft Azure using Virtual Network (VNet) peering.</p>
+                        <p class="" dir="auto">The exercise focused on establishing private network connectivity between a central hub and two spoke networks while examining the default non-transitive behavior of VNet peering.</p>
+                        <p class="" dir="auto">The lab provided practical exposure to cloud network architecture, connectivity validation and network segmentation.</p>
+
+                        <h4 class="" dir="auto" id="section-2">2. Business Problem</h4>
+                        <p class="" dir="auto">Organizations operating multiple workloads in cloud environments require structured network architectures that support scalability, connectivity and security.</p>
+                        <p class="" dir="auto">Without appropriate network design, unrestricted connectivity between workloads can increase the risk of lateral movement and complicate network administration.</p>
+                        <p class="" dir="auto">A hub-and-spoke architecture provides a foundation for separating workloads into distinct network segments while supporting centralized connectivity and, when additional services are deployed, centralized security management.</p>
+
+                        <h4 class="" dir="auto" id="section-3">3. Objectives and Scope</h4>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Establish VNet peering between a hub and two spoke networks.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Examine network connectivity before and after peering.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Validate private network connectivity.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Examine the default connectivity limitations between spoke networks.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Develop practical experience with Azure virtual networking.</li>
+                        </ul>
+                        <p class="" dir="auto">Centralized firewall inspection, custom routing and hybrid connectivity were outside the documented implementation scope.</p>
+
+                        <h4 class="" dir="auto" id="section-4">4. Technical Architecture</h4>
+                        <p class="" dir="auto">Logical architecture reconstructed from lab evidence (not a portal export):</p>
+                        <pre class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">vnet-spoke-1 (10.1.1.4) &lt;--&gt; vnet-hub (vm-hub) &lt;--&gt; vnet-spoke-2 (10.2.1.4)
+           No automatic spoke-to-spoke transit</code></pre>
+                        <p class="" dir="auto">The lab consisted of three logical virtual networks: Hub VNet, Spoke 1 VNet and Spoke 2 VNet.</p>
+                        <p class="" dir="auto">The hub was peered individually with each spoke. The topology demonstrates a foundational hub-and-spoke design in which the spoke networks have direct peering relationships with the hub but not with each other.</p>
+                        <p class="" dir="auto"><strong>Evidence required:</strong> VNet address spaces, subnet configurations, virtual machine IP addresses and a verified architecture diagram.</p>
+
+                        <h4 class="" dir="auto" id="section-5">5. Design Decisions and Justification</h4>
+
+                        <h5 class="" dir="auto" id="section-6">Hub-and-Spoke Architecture</h5>
+                        <p class="" dir="auto">The architecture separates workloads into individual virtual networks while providing a central network for shared connectivity. In enterprise environments, the hub may host shared services such as firewalls, VPN gateways and centralized management infrastructure.</p>
+
+                        <h5 class="" dir="auto" id="section-7">VNet Peering</h5>
+                        <p class="" dir="auto">VNet peering was selected to establish private connectivity between the virtual networks over Microsoft's network infrastructure.</p>
+
+                        <h5 class="" dir="auto" id="section-8">Spoke Separation</h5>
+                        <p class="" dir="auto">Direct peering between the spokes was not documented. This design illustrates the non-transitive nature of VNet peering and provides a foundation for controlled inter-network communication.</p>
+
+                        <h4 class="" dir="auto" id="section-9">6. Implementation</h4>
+
+                        <h5 class="" dir="auto" id="section-10">Phase 1: Baseline Connectivity Testing</h5>
+                        <figure>
+                            <button aria-label="Enlarge Figure 1. Baseline ICMP tests: 156/156 and 14/14 packets lost." class="zoom" type="button">
+                                <img alt="Figure 1. Baseline ICMP tests: 156/156 and 14/14 packets lost." loading="lazy" src="../assets/azure-hub-spoke-01.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 1. Baseline ICMP tests: 156/156 and 14/14 packets lost.
+                            </figcaption>
+                        </figure>
+                        <p class="" dir="auto">Connectivity testing was initiated from the hub toward both spoke networks using ICMP. </p>
+
+                        <h5 class="" dir="auto" id="section-11">Phase 2: Hub-to-Spoke 1 Peering</h5>
+                        <figure>
+                            <button aria-label="Enlarge Figure 2. Three pre-existing VNets in South Central US, in the Pluralsight lab subscription." class="zoom" type="button">
+                                <img alt="Figure 2. Three pre-existing VNets in South Central US, in the Pluralsight lab subscription." loading="lazy" src="../assets/azure-hub-spoke-02.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 2. Three pre-existing VNets in South Central US, in the Pluralsight lab subscription.
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <button aria-label="Enlarge Figure 3. Hub peering list initially contains zero entries." class="zoom" type="button">
+                                <img alt="Figure 3. Hub peering list initially contains zero entries." loading="lazy" src="../assets/azure-hub-spoke-03.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 3. Hub peering list initially contains zero entries.
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <button aria-label="Enlarge Figure 4. Remote peering peer-spoke1-hub; VNet access enabled, forwarded traffic unchecked." class="zoom" type="button">
+                                <img alt="Figure 4. Remote peering peer-spoke1-hub; VNet access enabled, forwarded traffic unchecked." loading="lazy" src="../assets/azure-hub-spoke-04.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 4. Remote peering peer-spoke1-hub; VNet access enabled, forwarded traffic unchecked.
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <button aria-label="Enlarge Figure 5. Local peering peer-hub-spoke1; access enabled, forwarded traffic and gateway options unchecked." class="zoom" type="button">
+                                <img alt="Figure 5. Local peering peer-hub-spoke1; access enabled, forwarded traffic and gateway options unchecked." loading="lazy" src="../assets/azure-hub-spoke-05.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 5. Local peering peer-hub-spoke1; access enabled, forwarded traffic and gateway options unchecked.
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <button aria-label="Enlarge Figure 6. Hub-side Spoke 1 peering Connected and Fully Synchronized." class="zoom" type="button">
+                                <img alt="Figure 6. Hub-side Spoke 1 peering Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-06.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 6. Hub-side Spoke 1 peering Connected and Fully Synchronized.
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <button aria-label="Enlarge Figure 7. Spoke 1 reciprocal peering Connected and Fully Synchronized." class="zoom" type="button">
+                                <img alt="Figure 7. Spoke 1 reciprocal peering Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-07.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 7. Spoke 1 reciprocal peering Connected and Fully Synchronized.
+                            </figcaption>
+                        </figure>
+                        <p class="" dir="auto">The hub virtual network was accessed through the Azure portal.</p>
+                        <p class="" dir="auto">Virtual Networks → vnet-hub → Settings → Peerings → Add</p>
+                        <p class="" dir="auto">The peering relationship was subsequently reviewed from both participating virtual networks.</p>
+
+                        <h5 class="" dir="auto" id="section-12">Phase 3: Hub-to-Spoke 2 Peering</h5>
+                        <figure>
+                            <button aria-label="Enlarge Figure 8. Both hub-side peerings Connected and Fully Synchronized." class="zoom" type="button">
+                                <img alt="Figure 8. Both hub-side peerings Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-08.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 8. Both hub-side peerings Connected and Fully Synchronized.
+                            </figcaption>
+                        </figure>
+                        <figure>
+                            <button aria-label="Enlarge Figure 9. Spoke 2 reciprocal peering Connected and Fully Synchronized." class="zoom" type="button">
+                                <img alt="Figure 9. Spoke 2 reciprocal peering Connected and Fully Synchronized." loading="lazy" src="../assets/azure-hub-spoke-09.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 9. Spoke 2 reciprocal peering Connected and Fully Synchronized.
+                            </figcaption>
+                        </figure>
+                        <p class="" dir="auto">The peering configuration process was repeated for the second spoke network. The resulting peering relationship was reviewed from the hub and Spoke 2.</p>
+
+                        <h5 class="" dir="auto" id="section-13">Phase 4: Connectivity Validation</h5>
+                        <figure>
+                            <button aria-label="Enlarge Figure 10. Post-change ICMP: 3/3 and 4/4 replies, zero loss; mean RTT 1.619 and 1.937 ms." class="zoom" type="button">
+                                <img alt="Figure 10. Post-change ICMP: 3/3 and 4/4 replies, zero loss; mean RTT 1.619 and 1.937 ms." loading="lazy" src="../assets/azure-hub-spoke-10.png"/>
+                            </button>
+                            <figcaption>
+                                Figure 10. Post-change ICMP: 3/3 and 4/4 replies, zero loss; mean RTT 1.619 and 1.937 ms.
+                            </figcaption>
+                        </figure>
+                        <p class="" dir="auto">Private connectivity testing was performed following the creation of the peering relationships. A separate spoke-to-spoke ICMP test was performed to examine the default connectivity behavior.</p>
+
+                        <h4 class="" dir="auto" id="section-14">7. Testing and Validation</h4>
+                        <p class="" dir="auto"><strong>Screenshot review findings:</strong> The screenshots confirm the VNets were already provisioned in the guided lab. Both reciprocal peerings are connected and synchronized. ICMP reachability was restored, but SSH and spoke-to-spoke isolation were not independently demonstrated by screenshots. The small ping samples are not a performance benchmark.</p>
+                        <div class="table-scroll">
+                            <table class="simple-table" dir="ltr">
+                                <thead class="simple-table-header">
+                                    <tr dir="ltr">
+                                        <th class="simple-table-header-color simple-table-header">Test</th>
+                                        <th class="simple-table-header-color simple-table-header">Expected Result</th>
+                                        <th class="simple-table-header-color simple-table-header">Documented Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr dir="ltr">
+                                        <td class="">Hub-to-Spoke 1 connectivity after peering</td>
+                                        <td class="">Reachable, subject to security controls</td>
+                                        <td class="">Screenshot validation pending</td>
+                                    </tr>
+                                    <tr dir="ltr">
+                                        <td class="">Hub-to-Spoke 2 connectivity after peering</td>
+                                        <td class="">Reachable, subject to security controls</td>
+                                        <td class="">Screenshot validation pending</td>
+                                    </tr>
+                                    <tr dir="ltr">
+                                        <td class="">Peering configuration on both networks</td>
+                                        <td class="">Operational peering relationship</td>
+                                        <td class="">Reviewed according to original notes</td>
+                                    </tr>
+                                    <tr dir="ltr">
+                                        <td class="">Spoke-to-spoke ICMP connectivity</td>
+                                        <td class="">No automatic transit through hub</td>
+                                        <td class="">Failure reported</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="" dir="auto">The reported spoke-to-spoke ICMP failure is consistent with non-transitive VNet peering. Additional route and application-level testing would strengthen this conclusion.</p>
+
+                        <h4 class="" dir="auto" id="section-15">8. Troubleshooting</h4>
+                        <p class="" dir="auto">Potential troubleshooting considerations include:</p>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Incorrect or incomplete peering configuration.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Overlapping virtual network address spaces.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Network Security Group restrictions.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Guest operating system firewall restrictions.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Missing or incorrect routes.</li>
+                        </ul>
+                        <p class="" dir="auto">These are recommended investigation areas, not additional incidents observed during the lab.</p>
+
+                        <h4 class="" dir="auto" id="section-16">9. Security Considerations</h4>
+                        <p class="" dir="auto">Network segmentation can reduce unnecessary connectivity between workloads. However, VNet peering is a connectivity mechanism rather than a centralized traffic inspection service.</p>
+                        <p class="" dir="auto">A production implementation should consider Network Security Groups, controlled routing, centralized firewall inspection, monitoring and least-privilege access policies.</p>
+
+                        <h4 class="" dir="auto" id="section-17">10. Lessons Learned</h4>
+                        <p class="" dir="auto">The lab introduced the relationship between cloud network architecture and traditional enterprise network segmentation.</p>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Establishing connectivity between Azure virtual networks.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Understanding non-transitive peering.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Recognizing the importance of post-implementation testing.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Distinguishing network connectivity from security enforcement.</li>
+                        </ul>
+
+                        <h4 class="" dir="auto" id="section-18">11. Conclusion</h4>
+                        <p class="" dir="auto">The exercise demonstrated the foundational configuration of an Azure hub-and-spoke network architecture.</p>
+                        <p class="" dir="auto">The documented implementation provides a starting point for more advanced cloud network security projects involving centralized firewalls, custom routing and controlled workload communication.</p>
+
+                        <h4 class="" dir="auto" id="section-19">12. References</h4>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview">Microsoft Learn: Azure Virtual Network peering</a></li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke">Microsoft Azure Architecture Center: Hub-spoke network topology</a></li>
+                        </ul>
+                    </div>
+                    <p></p>
+                </article>
+            </div>
+
+            <!-- Project navigation -->
+            <div class="pager">
+                <a class="btn" href="../index.html#projects">← All projects</a>
+                <a class="btn" href="azure-nsg.html">Next project →</a>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="wrap">
+                © 2026 Wayne Currie · Engineering Portfolio
+            </div>
+        </footer>
+
+        <!-- Image viewer -->
+        <dialog id="image-viewer">
+            <button id="close-image" type="button">
+                Close ✕
+            </button>
+            <img alt=""/>
+            <p></p>
+        </dialog>
+
+        <!-- Image viewer JavaScript -->
+        <script>
+            const viewer = document.getElementById('image-viewer');
+            
+            // Open the selected screenshot.
+            document.querySelectorAll('.zoom').forEach(b => {
+                b.addEventListener('click', () => {
+                    const im = b.querySelector('img');
+                    viewer.querySelector('img').src = im.src;
+                    viewer.querySelector('img').alt = im.alt;
+                    viewer.querySelector('p').textContent = im.alt;
+                    viewer.showModal();
+                });
+            });
+            
+            // Close the image viewer.
+            document.getElementById('close-image').onclick = () => viewer.close();
+            
+            viewer.addEventListener('click', e => {
+                if (e.target === viewer) viewer.close();
+            });
+        </script>
+    </body>
+</html>
