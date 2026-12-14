@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Multi-Area OSPF Enterprise Routing | Wayne Currie</title><link href="../assets/style.css" rel="stylesheet"/></head><body><header><nav aria-label="Main navigation" class="wrap"><a class="logo" href="../index.html#home">WC<span>.</span></a><div class="navlinks"><a href="../index.html#home">Home</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></div></nav></header><main class="wrap"><div class="project-hero"><div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#projects">Projects</a> / Network Engineering</div><div class="eyebrow">Project 05 · Network Engineering</div><h1>Multi-Area OSPF Enterprise Routing</h1><div class="status">Independent lab · Full technical report · 7 original images</div></div><div class="report-layout"><aside class="toc"><div class="eyebrow">On this page</div><a href="#section-1">1. Objective</a><a href="#section-2">2. Business Problem</a><a href="#section-3">3. Network Design Overview</a><a href="#section-4">4. Configuration Summary</a><a href="#section-5">5. OSPF Design Decisions</a><a href="#section-6">6. Initial Problems Encountered</a><a href="#section-7">7. Root Cause Analysis</a><a href="#section-8">8. Solution Implementation</a><a href="#section-9">9. Verification Results</a><a href="#section-10">10. Operational Commands Used</a><a href="#section-11">11. Final Architecture Outcome</a></aside><article class="report"><div class="full-notes"><p class="status">Source: author-supplied lab report and original lab images. Results are reported by the author.</p>
+<h4 id="section-1">1. Objective</h4>
+<p>To design, configure, and validate a hierarchical multi-area OSPF environment by:</p>
+<ul>
+<li>Establishing Area 0 as the OSPF backbone connecting two non-backbone areas through Area Border Routers (ABRs).</li>
+<li>Simulating enterprise-style routing between a server network and a branch network.</li>
+<li>Demonstrating route propagation, OSPF adjacency formation, and inter-area communication.</li>
+<li>Verifying convergence and reachability through structured CLI verification.</li>
+<li>Reflecting how enterprise networks scale routing operations by separating segments into multiple OSPF areas while maintaining centralized backbone connectivity through Area 0.</li>
+</ul>
+<h4 id="section-2">2. Business Problem</h4>
+<p>A single-area OSPF deployment scales poorly as the network grows. As more routers and links join Area 0:</p>
+<ul>
+<li>The link-state database (LSDB) grows on every router, consuming memory and CPU.</li>
+<li>Any topology change triggers full SPF recalculation across all routers.</li>
+<li>Operational boundaries between sites become blurred, making troubleshooting harder.</li>
+<li>There is no natural place to summarize routes or contain instability.</li>
+</ul>
+<p>Multi-area OSPF addresses these issues by partitioning the routing domain into smaller, isolated SPF domains connected through a backbone, allowing the design to scale cleanly across enterprise sites.</p>
+<h4 id="section-3">3. Network Design Overview</h4>
+<h5>3.1 Components</h5>
+<ul>
+<li>Three Cisco routers (R1, R2, R3) running OSPFv2 on Cisco IOS</li>
+<li>Two Layer 3 switches (SW1, SW2) for LAN segments</li>
+<li>One server (SRV1) in the Server LAN</li>
+<li>One workstation (PC1) in the Branch LAN</li>
+<li>Two <code>/30</code> transit links between R1 and the ABRs</li>
+</ul>
+<h5>3.2 Interface Mapping</h5>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Interface</th>
+<th>IP Address</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>G0/0</td>
+<td><code>10.0.12.1/30</code></td>
+<td>Link to R3</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>G0/1</td>
+<td><code>10.0.13.1/30</code></td>
+<td>Link to R2</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Lo0</td>
+<td><code>1.1.1.1/32</code></td>
+<td>OSPF Router ID</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>G0/0</td>
+<td><code>10.0.12.2/30</code></td>
+<td>Link to R1</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>G0/2</td>
+<td><code>192.168.10.1/24</code></td>
+<td>Server LAN gateway (Area 100)</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Lo0</td>
+<td><code>3.3.3.3/32</code></td>
+<td>OSPF Router ID</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>G0/1</td>
+<td><code>10.0.13.2/30</code></td>
+<td>Link to R1</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>G0/2</td>
+<td><code>192.168.20.1/24</code></td>
+<td>Branch LAN gateway (Area 200)</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Lo0</td>
+<td><code>2.2.2.2/32</code></td>
+<td>OSPF Router ID</td>
+</tr>
+<tr>
+<td>SRV1</td>
+<td>NIC</td>
+<td><code>192.168.10.2/24</code></td>
+<td>Server (GW <code>192.168.10.1</code>)</td>
+</tr>
+<tr>
+<td>PC1</td>
+<td>NIC</td>
+<td><code>192.168.20.10/24</code></td>
+<td>Branch host (GW <code>192.168.20.1</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Loopbacks were configured on all three routers to provide deterministic OSPF router IDs.</p>
+<h5>3.3 Logical Topology</h5>
+<p>Traffic flows through three OSPF areas, each terminated on a dedicated ABR for the non-backbone areas:</p>
+<figure><a aria-label="Open full-size image: Multi-area OSPF topology" href="../assets/ospf/logical-topology.png" rel="noopener" target="_blank"><img alt="Multi-area OSPF topology" loading="lazy" src="../assets/ospf/logical-topology.png"/></a><figcaption>Multi-area OSPF topology</figcaption></figure>
+<p><em>Figure 1: Multi-area OSPF topology with R1 as the Area 0 backbone router, R3 as Server ABR (Area 100), and R2 as Branch ABR (Area 200).</em></p>
+<h4 id="section-4">4. Configuration Summary</h4>
+<p>Configurations are shown by router. Each section follows the same order: hostname, physical interfaces, loopback, then OSPF process.</p>
+<h5>4.1 R1 - Backbone Router</h5>
+<pre><code class="language-cisco">hostname R1
+!
+interface GigabitEthernet0/0
+ description Link to R3 (Area 0)
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Link to R2 (Area 0)
+ ip address 10.0.13.1 255.255.255.252
+ no shutdown
+!
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+!
+router ospf 1
+ router-id 1.1.1.1
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ network 1.1.1.1 0.0.0.0 area 0
+</code></pre>
+<h5>4.2 R2 - Branch ABR</h5>
+<pre><code class="language-cisco">hostname R2
+!
+interface GigabitEthernet0/1
+ description Link to R1 (Area 0)
+ ip address 10.0.13.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Branch LAN (Area 200)
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+!
+interface Loopback0
+ ip address 2.2.2.2 255.255.255.255
+!
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface GigabitEthernet0/2
+ network 10.0.13.0 0.0.0.3 area 0
+ network 192.168.20.0 0.0.0.255 area 200
+ network 2.2.2.2 0.0.0.0 area 0
+</code></pre>
+<h5>4.3 R3 - Server ABR</h5>
+<pre><code class="language-cisco">hostname R3
+!
+interface GigabitEthernet0/0
+ description Link to R1 (Area 0)
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Server LAN (Area 100)
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+!
+interface Loopback0
+ ip address 3.3.3.3 255.255.255.255
+!
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface GigabitEthernet0/2
+ network 10.0.12.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 100
+ network 3.3.3.3 0.0.0.0 area 0
+</code></pre>
+<h4 id="section-5">5. OSPF Design Decisions</h4>
+<p>The design follows standard hierarchical OSPF principles. Each decision below was made for a specific operational reason rather than as a default.</p>
+<h5>5.1 Why Area 0 Exists</h5>
+<p>OSPF requires a backbone area (Area 0) that all non-backbone areas must touch, either directly or through a virtual link. R1 was placed in Area 0 exclusively so that both ABRs have a clean, single-hop path into the backbone.</p>
+<h5>5.2 Role of the ABRs</h5>
+<p>R2 and R3 each carry one interface in Area 0 and one in their respective LAN area. This makes them Area Border Routers responsible for propagating inter-area (<code>O IA</code>) routes between the backbone and their attached areas.</p>
+<h5>5.3 Why Passive Interfaces Were Used</h5>
+<p>LAN-facing interfaces (R3 G0/2 and R2 G0/2) were configured as passive. This prevents OSPF hello packets from being sent toward end-host segments where no OSPF neighbor exists, reducing unnecessary multicast traffic and limiting the attack surface, while still advertising those subnets into the OSPF domain.</p>
+<h5>5.4 Why Loopbacks Were Configured</h5>
+<p>Loopback interfaces were configured on every router to provide stable, deterministic OSPF Router IDs that do not depend on the up/down state of any physical interface. They also give each router a permanently reachable management address.</p>
+<h4 id="section-6">6. Initial Problems Encountered</h4>
+<p>After basic interface configuration, the following symptoms were observed during initial testing:</p>
+<ul>
+<li><code>show ip ospf neighbor</code> returned no entries on R1.</li>
+<li>R2 and R3 LAN subnets were missing from R1's routing table.</li>
+<li>Debug output showed hello packets being transmitted but no adjacency progressing past INIT.</li>
+<li>End-to-end ping from PC1 to SRV1 failed with 100% packet loss.</li>
+</ul>
+<h4 id="section-7">7. Root Cause Analysis</h4>
+<p>OSPF requires the <code>network</code> statement under the routing process to match the interface address using a correctly sized wildcard mask. The original configuration on R2 used an incorrect wildcard mask, with two direct consequences:</p>
+<ul>
+<li>The G0/1 interface was never enrolled in the OSPF process for Area 0.</li>
+<li>Without an enrolled interface, R2 sent no hello packets and the R1-to-R2 adjacency could not progress past INIT.</li>
+</ul>
+<p>Because the R1-to-R2 adjacency never formed, the Branch LAN (<code>192.168.20.0/24</code>) was never advertised into Area 0, which is why R1 and R3 had no route to it.</p>
+<h4 id="section-8">8. Solution Implementation</h4>
+<h5>8.1 Wildcard Mask Correction on R2</h5>
+<pre><code class="language-text">R2(config)# router ospf 1
+R2(config-router)# no network 10.0.12.0 0.0.0.255 area 0
+R2(config-router)# network 10.0.13.0 0.0.0.3 area 0
+R2(config-router)# end
+R2# clear ip ospf process
+Reset ALL OSPF processes? [no]: yes
+</code></pre>
+<h5>8.2 Outcome</h5>
+<p>The R1-to-R2 adjacency moved through EXSTART, EXCHANGE, and LOADING to FULL within seconds. Inter-area routes appeared in all three routing tables, and PC1-to-SRV1 reachability was restored.</p>
+<h5>8.3 Design Lesson</h5>
+<p>Wildcard masks under OSPF network statements must match the actual interface subnet. A mask that is too broad can incorrectly enrol unintended interfaces, while a mask that does not match the interface address at all will silently exclude it from the process.</p>
+<h4 id="section-9">9. Verification Results</h4>
+<p>Each control-plane state and data-plane flow was validated using standard OSPF verification commands and end-to-end ping. Representative outputs follow.</p>
+<h5>9.1 Neighbor Adjacencies</h5>
+<figure><a aria-label="Open full-size image: show ip ospf neighbor on R1" href="../assets/ospf/r1-neighbors.png" rel="noopener" target="_blank"><img alt="show ip ospf neighbor on R1" loading="lazy" src="../assets/ospf/r1-neighbors.png"/></a><figcaption>show ip ospf neighbor on R1</figcaption></figure>
+<p><em>Figure 2: <code>show ip ospf neighbor</code> on R1, confirming FULL state with both ABRs.</em></p>
+<p>Both neighbor adjacencies reached the FULL state. R1 sees R2 (<code>2.2.2.2</code>) on G0/1 across the <code>10.0.13.0/30</code> link, and R3 (<code>3.3.3.3</code>) on G0/0 across the <code>10.0.12.0/30</code> link. FULL state confirms that hello/dead timers, area IDs, and MTU values all matched between neighbors.</p>
+<h5>9.2 Routing Table on R1</h5>
+<figure><a aria-label="Open full-size image: show ip route ospf on R1" href="../assets/ospf/r1-ospf-routes.png" rel="noopener" target="_blank"><img alt="show ip route ospf on R1" loading="lazy" src="../assets/ospf/r1-ospf-routes.png"/></a><figcaption>show ip route ospf on R1</figcaption></figure>
+<p><em>Figure 3: <code>show ip route ospf</code> on R1, showing inter-area (<code>O IA</code>) routes to both LAN subnets.</em></p>
+<p>The <code>O IA</code> designator confirms inter-area route propagation. R1 has learned the Server LAN (<code>192.168.10.0/24</code>) via R3 on G0/0, and the Branch LAN (<code>192.168.20.0/24</code>) via R2 on G0/1. The <code>/32</code> entries for <code>2.2.2.2</code> and <code>3.3.3.3</code> confirm that the loopbacks are advertised into Area 0 as expected.</p>
+<h5>9.3 Routing Table on R3</h5>
+<figure><a aria-label="Open full-size image: show ip route ospf on R3" href="../assets/ospf/r3-ospf-routes.jpg" rel="noopener" target="_blank"><img alt="show ip route ospf on R3" loading="lazy" src="../assets/ospf/r3-ospf-routes.jpg"/></a><figcaption>show ip route ospf on R3</figcaption></figure>
+<p><em>Figure 4: <code>show ip route ospf</code> on R3, with the Branch LAN reachable as an inter-area route through R1.</em></p>
+<p>R3 successfully learned the Branch LAN subnet (<code>192.168.20.0/24</code>) as an inter-area (<code>O IA</code>) route via R1 at <code>10.0.12.1</code>, confirming proper route propagation from R2 through the backbone. R3 also sees R2's loopback (<code>2.2.2.2</code>) as an intra-Area-0 route.</p>
+<h5>9.4 Routing Table on R2</h5>
+<figure><a aria-label="Open full-size image: show ip route ospf on R2" href="../assets/ospf/r2-ospf-routes.png" rel="noopener" target="_blank"><img alt="show ip route ospf on R2" loading="lazy" src="../assets/ospf/r2-ospf-routes.png"/></a><figcaption>show ip route ospf on R2</figcaption></figure>
+<p><em>Figure 5: <code>show ip route ospf</code> on R2, with the Server LAN reachable as an inter-area route through R1.</em></p>
+<p>R2 successfully learned the Server LAN subnet (<code>192.168.10.0/24</code>) as an inter-area (<code>O IA</code>) route via R1 at <code>10.0.13.1</code>, confirming successful inter-area communication between Area 100 and Area 200. R2 also sees R3's loopback (<code>3.3.3.3</code>) as an intra-Area-0 route.</p>
+<h5>9.5 OSPF Protocol Status</h5>
+<figure><a aria-label="Open full-size image: show ip protocols on R2" href="../assets/ospf/r2-ip-protocols.png" rel="noopener" target="_blank"><img alt="show ip protocols on R2" loading="lazy" src="../assets/ospf/r2-ip-protocols.png"/></a><figcaption>show ip protocols on R2</figcaption></figure>
+<p><em>Figure 6: <code>show ip protocols</code> on R2, confirming ABR role and passive LAN interface.</em></p>
+<p>R2 explicitly identifies itself as an Area Border Router participating in two areas (Area 0 and Area 200). The LAN-facing interface GigabitEthernet0/2 is correctly listed as passive, and the routing information sources show all three router IDs (<code>1.1.1.1</code>, <code>2.2.2.2</code>, <code>3.3.3.3</code>) exchanging updates.</p>
+<h5>9.6 End-to-End Reachability</h5>
+<figure><a aria-label="Open full-size image: Ping from PC1 to SRV1" href="../assets/ospf/end-to-end-ping.png" rel="noopener" target="_blank"><img alt="Ping from PC1 to SRV1" loading="lazy" src="../assets/ospf/end-to-end-ping.png"/></a><figcaption>Ping from PC1 to SRV1</figcaption></figure>
+<p><em>Figure 7: Ping from PC1 (Area 200) to SRV1 (Area 100) across the Area 0 backbone.</em></p>
+<p>PC1 in Area 200 successfully reached SRV1 (<code>192.168.10.2</code>) in Area 100 across the Area 0 backbone, confirming full inter-area connectivity. The first packet was lost while ARP resolution and adjacency caches populated, which is expected behaviour on a cold path. Subsequent replies returned with TTL 125, consistent with the three-hop path PC1 to R2 to R1 to R3 to SRV1.</p>
+<h5>9.7 Result Summary</h5>
+<ul>
+<li>OSPF adjacencies reached FULL state on both R1-R2 and R1-R3 links.</li>
+<li>R1 learned both LAN subnets as inter-area (<code>O IA</code>) routes from the correct ABRs.</li>
+<li>Both ABRs learned the opposite LAN as an inter-area route through the backbone.</li>
+<li>All three loopback addresses were advertised and reachable across the OSPF domain.</li>
+<li>End-to-end inter-area reachability between PC1 and SRV1 was confirmed via ping.</li>
+</ul>
+<h4 id="section-10">10. Operational Commands Used</h4>
+<p>The following commands were used throughout configuration, validation, and troubleshooting:</p>
+<pre><code class="language-text">show ip ospf neighbor
+show ip route ospf
+show ip protocols
+show ip ospf interface brief
+show ip interface brief
+ping
+traceroute
+clear ip ospf process
+</code></pre>
+<p>These commands were used to validate adjacency formation, confirm inter-area route propagation, verify interface participation, and troubleshoot routing inconsistencies.</p>
+<h4 id="section-11">11. Final Architecture Outcome</h4>
+<h5>11.1 Areas Established</h5>
+<ul>
+<li><strong>Area 0</strong> - Backbone, hosted on R1 with <code>/30</code> transit links to both ABRs.</li>
+<li><strong>Area 100</strong> - Server LAN (<code>192.168.10.0/24</code>), attached through R3.</li>
+<li><strong>Area 200</strong> - Branch LAN (<code>192.168.20.0/24</code>), attached through R2.</li>
+</ul>
+<h5>11.2 Capabilities Delivered</h5>
+<ul>
+<li>Hierarchical OSPF design with a dedicated backbone area.</li>
+<li>Area Border Router behaviour and inter-area (<code>O IA</code>) route propagation.</li>
+<li>Passive interface implementation on LAN-facing segments.</li>
+<li>Loopback advertisement for stable Router IDs and management reachability.</li>
+<li>Systematic verification using <code>show ip ospf neighbor</code>, <code>show ip route</code>, and <code>show ip protocols</code>.</li>
+<li>Documented troubleshooting workflow for wildcard mask misconfiguration.</li>
+</ul>
+<h5>11.3 Production Hardening - Next Steps</h5>
+<p>The current build is functional for a lab topology. The following refinements would be applied before promoting this design to a production environment:</p>
+<ul>
+<li>Configure OSPF authentication (MD5 or HMAC-SHA) on all adjacencies to prevent spoofed LSAs.</li>
+<li>Implement route summarization at the ABRs to reduce LSDB size in non-backbone areas.</li>
+<li>Consider stub or totally stub area types for Area 100 and Area 200 if external routes are not required.</li>
+<li>Add explicit OSPF hello/dead timer tuning where faster convergence is required.</li>
+<li>Configure BFD on transit links for sub-second failure detection.</li>
+<li>Forward OSPF and interface state changes to a syslog server for long-term auditability.</li>
+<li>Apply consistent loopback addressing and reserve a management VRF for out-of-band access.</li>
+</ul>
+</div></article></div><div class="pager"><a class="btn" href="../index.html#projects">← All projects</a></div></main><footer><div class="wrap">© 2026 Wayne Currie · Engineering Portfolio</div></footer></body></html>
