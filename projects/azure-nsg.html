@@ -1,7 +1,366 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azure Network Security Groups | Wayne Currie</title><link rel="stylesheet" href="../assets/style.css"></head><body><header><nav aria-label="Main navigation" class="wrap"><a class="logo" href="../index.html#home">WC<span>.</span></a><div class="navlinks"><a href="../index.html#home">Home</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></div></nav></header><main class="wrap"><div class="project-hero"><div class="breadcrumb"><a href="../index.html">Home</a> / <a href="../index.html#projects">Projects</a> / Cloud Security</div><div class="eyebrow">Project 02 · Cloud Security</div><h1>Azure Network Security Groups</h1><div class="status">Independent Azure lab · Full technical report</div></div><div class="report-layout"><aside class="toc"><div class="eyebrow">On this page</div><a href="#section-1">1. Executive Summary</a><a href="#section-2">2. Business Problem</a><a href="#section-3">3. Objectives and Scope</a><a href="#section-4">4. Technical Architecture</a><a href="#section-5">5. Design Decisions and Justification</a><a href="#section-9">6. Implementation</a><a href="#section-14">7. Testing and Validation</a><a href="#section-15">8. Troubleshooting</a><a href="#section-16">9. Security Considerations</a><a href="#section-17">10. Lessons Learned</a><a href="#section-18">11. Conclusion</a><a href="#section-19">12. References</a></aside><article class="report" id="lab-002"><div class="full-notes"><p class="" dir="auto"><strong>Author:</strong> Wayne Currie</p><h4 class="" dir="auto" id="section-1">1. Executive Summary</h4><p class="" dir="auto">This technical lab examined the implementation and troubleshooting of Azure Network Security Groups (NSGs) to control inbound network traffic to a virtual machine hosting a web application.</p><p class="" dir="auto">The exercise involved investigating an inaccessible website, reviewing existing security rules, configuring inbound HTTP access and examining the effect of rule priorities on HTTPS connectivity.</p><p class="" dir="auto">The lab demonstrated foundational principles of cloud network access control and security policy evaluation.</p><h4 class="" dir="auto" id="section-2">2. Business Problem</h4><p class="" dir="auto">Organizations hosting applications in cloud environments must balance service availability with protection against unauthorized network access.</p><p class="" dir="auto">Incorrect security policies can prevent legitimate users from accessing business applications. Conversely, overly permissive rules can expose workloads to unnecessary security risks.</p><p class="" dir="auto">Network Security Groups provide a mechanism for controlling network traffic based on defined security policies.</p><h4 class="" dir="auto" id="section-3">3. Objectives and Scope</h4><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Investigate an inaccessible web application.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Review existing NSG inbound security rules.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Configure inbound HTTP access.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Examine the relationship between allow and deny rules.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Understand numerical rule priorities.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Investigate and adjust HTTPS access.</li></ul><p class="" dir="auto">Application-layer inspection, TLS certificate management and advanced firewall deployment were outside the documented scope.</p><h4 class="" dir="auto" id="section-4">4. Technical Architecture</h4><p class="" dir="auto">Logical architecture reconstructed from lab evidence (not a portal export):</p><pre class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Browser (HTTP/HTTPS)
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Azure Network Security Groups | Wayne Currie</title>
+        <link rel="stylesheet" href="../assets/style.css">
+    </head>
+    <body>
+
+        <!-- Header and navigation -->
+        <header>
+            <nav aria-label="Main navigation" class="wrap">
+                <a class="logo" href="../index.html#home">WC<span>.</span></a>
+                <div class="navlinks">
+                    <a href="../index.html#home">Home</a>
+                    <a href="../index.html#projects">Projects</a>
+                    <a href="../index.html#about">About</a>
+                    <a href="../index.html#contact">Contact</a>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main content -->
+        <main class="wrap">
+            <div class="project-hero">
+                <div class="breadcrumb">
+                    <a href="../index.html">Home</a>
+                     / 
+                    <a href="../index.html#projects">Projects</a>
+                     / Cloud Security
+                </div>
+                <div class="eyebrow">
+                    Project 02 · Cloud Security
+                </div>
+                <h1>Azure Network Security Groups</h1>
+                <div class="status">
+                    Independent Azure lab · Full technical report
+                </div>
+            </div>
+            <div class="report-layout">
+
+                <!-- Table of contents -->
+                <aside class="toc">
+                    <div class="eyebrow">
+                        On this page
+                    </div>
+                    <a href="#section-1">1. Executive Summary</a>
+                    <a href="#section-2">2. Business Problem</a>
+                    <a href="#section-3">3. Objectives and Scope</a>
+                    <a href="#section-4">4. Technical Architecture</a>
+                    <a href="#section-5">5. Design Decisions and Justification</a>
+                    <a href="#section-9">6. Implementation</a>
+                    <a href="#section-14">7. Testing and Validation</a>
+                    <a href="#section-15">8. Troubleshooting</a>
+                    <a href="#section-16">9. Security Considerations</a>
+                    <a href="#section-17">10. Lessons Learned</a>
+                    <a href="#section-18">11. Conclusion</a>
+                    <a href="#section-19">12. References</a>
+                </aside>
+
+                <!-- Technical report -->
+                <article class="report" id="lab-002">
+                    <div class="full-notes">
+                        <p class="" dir="auto"><strong>Author:</strong> Wayne Currie</p>
+
+                        <h4 class="" dir="auto" id="section-1">1. Executive Summary</h4>
+                        <p class="" dir="auto">This technical lab examined the implementation and troubleshooting of Azure Network Security Groups (NSGs) to control inbound network traffic to a virtual machine hosting a web application.</p>
+                        <p class="" dir="auto">The exercise involved investigating an inaccessible website, reviewing existing security rules, configuring inbound HTTP access and examining the effect of rule priorities on HTTPS connectivity.</p>
+                        <p class="" dir="auto">The lab demonstrated foundational principles of cloud network access control and security policy evaluation.</p>
+
+                        <h4 class="" dir="auto" id="section-2">2. Business Problem</h4>
+                        <p class="" dir="auto">Organizations hosting applications in cloud environments must balance service availability with protection against unauthorized network access.</p>
+                        <p class="" dir="auto">Incorrect security policies can prevent legitimate users from accessing business applications. Conversely, overly permissive rules can expose workloads to unnecessary security risks.</p>
+                        <p class="" dir="auto">Network Security Groups provide a mechanism for controlling network traffic based on defined security policies.</p>
+
+                        <h4 class="" dir="auto" id="section-3">3. Objectives and Scope</h4>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Investigate an inaccessible web application.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Review existing NSG inbound security rules.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Configure inbound HTTP access.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Examine the relationship between allow and deny rules.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Understand numerical rule priorities.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Investigate and adjust HTTPS access.</li>
+                        </ul>
+                        <p class="" dir="auto">Application-layer inspection, TLS certificate management and advanced firewall deployment were outside the documented scope.</p>
+
+                        <h4 class="" dir="auto" id="section-4">4. Technical Architecture</h4>
+                        <p class="" dir="auto">Logical architecture reconstructed from lab evidence (not a portal export):</p>
+                        <pre class="code code-wrap"><code style="white-space:pre-wrap;word-break:break-all">Browser (HTTP/HTTPS)
           |
           v
 Azure subnet [NSG: nsgkvpte]
           |  TCP 80 / 443 policy evaluation
           v
-Web VM (status page)</code></pre><p class="" dir="auto">The documented environment consisted of:</p><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">An Azure virtual machine hosting a website.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">An associated Network Security Group.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">A client attempting to access the hosted website.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Inbound HTTP and HTTPS security policies.</li></ul><p class="" dir="auto">The NSG acted as a stateful Layer 3 and Layer 4 traffic-filtering control.</p><p class="" dir="auto"><strong>Evidence required:</strong> Virtual machine network configuration, NSG association, source and destination addresses, complete security rule definitions and application configuration.</p><h4 class="" dir="auto" id="section-5">5. Design Decisions and Justification</h4><h5 class="" dir="auto" id="section-6">Network Access Control</h5><p class="" dir="auto">An NSG was used to manage inbound network traffic to the hosted application. This provides granular traffic filtering without requiring a dedicated firewall appliance for basic network access control.</p><h5 class="" dir="auto" id="section-7">Service-Specific Rules</h5><p class="" dir="auto">HTTP and HTTPS rules were examined individually to understand how specific application ports can be permitted or denied.</p><h5 class="" dir="auto" id="section-8">Rule Prioritization</h5><p class="" dir="auto">Azure NSG rules are evaluated in ascending numerical priority order. Evaluation stops when the first matching rule is identified. Rule priorities must therefore reflect the intended security policy and authorized exceptions.</p><h4 class="" dir="auto" id="section-9">6. Implementation</h4><h5 class="" dir="auto" id="section-10">Phase 1: Identify the Connectivity Problem</h5><figure><button aria-label="Enlarge Figure 1. Guided lab overview: allow HTTP, verify traffic, enable HTTPS (course material, not implementation evidence)." class="zoom" type="button"><img alt="Figure 1. Guided lab overview: allow HTTP, verify traffic, enable HTTPS (course material, not implementation evidence)." loading="lazy" src="../assets/azure-nsg-01.png"/></button><figcaption>Figure 1. Guided lab overview: allow HTTP, verify traffic, enable HTTPS (course material, not implementation evidence).</figcaption></figure><figure><button aria-label="Enlarge Figure 2. Initial browser timeout is for HTTPS, not HTTP; ERR_TIMED_OUT." class="zoom" type="button"><img alt="Figure 2. Initial browser timeout is for HTTPS, not HTTP; ERR_TIMED_OUT." loading="lazy" src="../assets/azure-nsg-02.png"/></button><figcaption>Figure 2. Initial browser timeout is for HTTPS, not HTTP; ERR_TIMED_OUT.</figcaption></figure><p class="" dir="auto">An attempt to access the hosted website was unsuccessful. The virtual machine's network security configuration was subsequently investigated.</p><h5 class="" dir="auto" id="section-11">Phase 2: Review Existing Security Rules</h5><figure><button aria-label="Enlarge Figure 3. Subnet-associated NSG nsgkvpte; one subnet, zero NIC associations; SecurityBaseline deny at priority 100 and three default inbound rules." class="zoom" type="button"><img alt="Figure 3. Subnet-associated NSG nsgkvpte; one subnet, zero NIC associations; SecurityBaseline deny at priority 100 and three default inbound rules." loading="lazy" src="../assets/azure-nsg-03.png"/></button><figcaption>Figure 3. Subnet-associated NSG nsgkvpte; one subnet, zero NIC associations; SecurityBaseline deny at priority 100 and three default inbound rules.</figcaption></figure><p class="" dir="auto">The NSG was accessed through the following Azure portal navigation path:</p><p class="" dir="auto">Virtual Machine → Networking → Network Settings</p><p class="" dir="auto">The original notes reported that no inbound rule explicitly permitted the required web traffic.</p><h5 class="" dir="auto" id="section-12">Phase 3: Configure HTTP Access</h5><figure><button aria-label="Enlarge Figure 4. Create port rule menu, selecting inbound rule." class="zoom" type="button"><img alt="Figure 4. Create port rule menu, selecting inbound rule." loading="lazy" src="../assets/azure-nsg-04.png"/></button><figcaption>Figure 4. Create port rule menu, selecting inbound rule.</figcaption></figure><figure><button aria-label="Enlarge Figure 5. AllowWebTraffic: TCP 80, priority 110, source and destination Any, source port wildcard, Allow." class="zoom" type="button"><img alt="Figure 5. AllowWebTraffic: TCP 80, priority 110, source and destination Any, source port wildcard, Allow." loading="lazy" src="../assets/azure-nsg-05.png"/></button><figcaption>Figure 5. AllowWebTraffic: TCP 80, priority 110, source and destination Any, source port wildcard, Allow.</figcaption></figure><figure><button aria-label="Enlarge Figure 7. Before change: SecurityBaseline 100, HTTP allow 110, HTTPS allow 120. Baseline port list is truncated; exact range cannot be confirmed." class="zoom" type="button"><img alt="Figure 7. Before change: SecurityBaseline 100, HTTP allow 110, HTTPS allow 120. Baseline port list is truncated; exact range cannot be confirmed." loading="lazy" src="../assets/azure-nsg-06.png"/></button><figcaption>Figure 7. Before change: SecurityBaseline 100, HTTP allow 110, HTTPS allow 120. Baseline port list is truncated; exact range cannot be confirmed.</figcaption></figure><p class="" dir="auto">An inbound port rule was created using the HTTP service option. The rule was added to permit the required web traffic. Following the configuration change, the website was reported as accessible.</p><h5 class="" dir="auto" id="section-13">Phase 4: Examine HTTPS Rule Precedence</h5><figure><button aria-label="Enlarge Figure 8. After change: HTTP 110, HTTPS 120, SecurityBaseline moved to 300; both web rules precede baseline." class="zoom" type="button"><img alt="Figure 8. After change: HTTP 110, HTTPS 120, SecurityBaseline moved to 300; both web rules precede baseline." loading="lazy" src="../assets/azure-nsg-07.png"/></button><figcaption>Figure 8. After change: HTTP 110, HTTPS 120, SecurityBaseline moved to 300; both web rules precede baseline.</figcaption></figure><figure><button aria-label="Enlarge Figure 6. HTTP status page loads; browser marks connection Not Secure." class="zoom" type="button"><img alt="Figure 6. HTTP status page loads; browser marks connection Not Secure." loading="lazy" src="../assets/azure-nsg-08.png"/></button><figcaption>Figure 6. HTTP status page loads; browser marks connection Not Secure.</figcaption></figure><figure><button aria-label="Enlarge Figure 9. HTTPS status page loads but browser explicitly displays Not Secure; trusted TLS is not established." class="zoom" type="button"><img alt="Figure 9. HTTPS status page loads but browser explicitly displays Not Secure; trusted TLS is not established." loading="lazy" src="../assets/azure-nsg-09.png"/></button><figcaption>Figure 9. HTTPS status page loads but browser explicitly displays Not Secure; trusted TLS is not established.</figcaption></figure><p class="" dir="auto">The lab examined how a higher-priority deny rule could prevent HTTPS traffic from reaching the hosted application.</p><p class="" dir="auto">The HTTPS allow rule priority was subsequently adjusted to take precedence over the conflicting deny rule. The original notes reported successful operation following the adjustment.</p><p class="" dir="auto">Exact priority values and rule attributes require screenshot verification.</p><h4 class="" dir="auto" id="section-14">7. Testing and Validation</h4><p class="" dir="auto"><strong>Screenshot review findings:</strong> The initial screenshot shows HTTPS timing out, not HTTP. The final HTTPS screenshot shows a browser trust warning, so do not claim secure TLS. The change was to SecurityBaseline priority (100 to 300), not the HTTPS rule (which stayed at 120). Any-to-Any rules affect the subnet and should be narrowed for production. The truncated baseline port list prevents independent confirmation of its full match criteria.</p><div class="table-scroll"><table class="simple-table" dir="ltr"><thead class="simple-table-header"><tr dir="ltr"><th class="simple-table-header-color simple-table-header">Test</th><th class="simple-table-header-color simple-table-header">Expected Result</th><th class="simple-table-header-color simple-table-header">Reported Result</th></tr></thead><tbody><tr dir="ltr"><td class="">Website access before HTTP rule</td><td class="">Inaccessible under the documented policy</td><td class="">Page did not load</td></tr><tr dir="ltr"><td class="">Website access after HTTP rule</td><td class="">Accessible if the application is listening</td><td class="">Page loaded</td></tr><tr dir="ltr"><td class="">HTTPS with conflicting higher-priority deny</td><td class="">Denied</td><td class="">Blocking behavior documented</td></tr><tr dir="ltr"><td class="">HTTPS after priority adjustment</td><td class="">Allowed if other requirements are satisfied</td><td class="">Successful operation reported</td></tr></tbody></table></div><p class="" dir="auto">These results are derived from the original written lab notes and require independent screenshot validation.</p><h4 class="" dir="auto" id="section-15">8. Troubleshooting</h4><p class="" dir="auto">The troubleshooting process followed a configuration-based investigation:</p><ol class="numbered-list" dir="auto" start="1" type="1"><li>Identify the application connectivity issue.</li></ol><ol class="numbered-list" dir="auto" start="2" type="1"><li>Inspect the associated network security configuration.</li></ol><ol class="numbered-list" dir="auto" start="3" type="1"><li>Identify missing or conflicting security rules.</li></ol><ol class="numbered-list" dir="auto" start="4" type="1"><li>Apply a targeted configuration change.</li></ol><ol class="numbered-list" dir="auto" start="5" type="1"><li>Retest application connectivity.</li></ol><p class="" dir="auto">Additional troubleshooting methods for production environments include reviewing effective security rules, checking guest firewall settings, validating application listeners and using Azure Network Watcher.</p><h4 class="" dir="auto" id="section-16">9. Security Considerations</h4><p class="" dir="auto">NSGs should be configured according to least-privilege principles.</p><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Restricting source addresses where business requirements permit.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Allowing only necessary destination ports and protocols.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Reviewing both subnet-level and network-interface-level security controls.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Using HTTPS for sensitive web communications.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Avoiding unnecessary exposure of administrative services.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Documenting and approving exceptions to established security baselines.</li></ul><p class="" dir="auto">An HTTPS allow rule permits network traffic but does not independently establish TLS encryption or certificate validity.</p><h4 class="" dir="auto" id="section-17">10. Lessons Learned</h4><p class="" dir="auto">The lab reinforced several principles applicable to both cloud and traditional enterprise network security:</p><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Security policies directly influence application availability.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Rule precedence determines the outcome of conflicting policies.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">A nonmatching deny rule does not automatically permit traffic.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Configuration changes should be followed by validation.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Network access control is distinct from application-layer security.</li></ul><h4 class="" dir="auto" id="section-18">11. Conclusion</h4><p class="" dir="auto">The exercise demonstrated foundational NSG configuration and troubleshooting within Microsoft Azure.</p><p class="" dir="auto">The implementation provided practical experience in identifying network access restrictions, creating inbound security rules and understanding policy precedence.</p><p class="" dir="auto">These skills provide a foundation for more advanced cloud security implementations involving workload segmentation, centralized firewalls and network security monitoring.</p><h4 class="" dir="auto" id="section-19">12. References</h4><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc">Original Notion lab: Azure NSG.</li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview">Microsoft Learn: Network Security Groups</a></li></ul><ul class="bulleted-list" dir="auto"><li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-overview">Microsoft Learn: Azure Network Watcher</a></li></ul></div><p></p></article></div><div class="pager"><a class="btn" href="../index.html#projects">← All projects</a><a class="btn" href="azure-udr-nva.html">Next project →</a></div></main><footer><div class="wrap">© 2026 Wayne Currie · Engineering Portfolio</div></footer><dialog id="image-viewer"><button id="close-image" type="button">Close ✕</button><img alt=""/><p></p></dialog><script>const viewer=document.getElementById('image-viewer');document.querySelectorAll('.zoom').forEach(b=>b.addEventListener('click',()=>{const im=b.querySelector('img');viewer.querySelector('img').src=im.src;viewer.querySelector('img').alt=im.alt;viewer.querySelector('p').textContent=im.alt;viewer.showModal()}));document.getElementById('close-image').onclick=()=>viewer.close();viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});</script></body></html>
+Web VM (status page)</code></pre>
+                        <p class="" dir="auto">The documented environment consisted of:</p>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">An Azure virtual machine hosting a website.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">An associated Network Security Group.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">A client attempting to access the hosted website.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Inbound HTTP and HTTPS security policies.</li>
+                        </ul>
+                        <p class="" dir="auto">The NSG acted as a stateful Layer 3 and Layer 4 traffic-filtering control.</p>
+                        <p class="" dir="auto"><strong>Evidence required:</strong> Virtual machine network configuration, NSG association, source and destination addresses, complete security rule definitions and application configuration.</p>
+
+                        <h4 class="" dir="auto" id="section-5">5. Design Decisions and Justification</h4>
+
+                        <h5 class="" dir="auto" id="section-6">Network Access Control</h5>
+                        <p class="" dir="auto">An NSG was used to manage inbound network traffic to the hosted application. This provides granular traffic filtering without requiring a dedicated firewall appliance for basic network access control.</p>
+
+                        <h5 class="" dir="auto" id="section-7">Service-Specific Rules</h5>
+                        <p class="" dir="auto">HTTP and HTTPS rules were examined individually to understand how specific application ports can be permitted or denied.</p>
+
+                        <h5 class="" dir="auto" id="section-8">Rule Prioritization</h5>
+                        <p class="" dir="auto">Azure NSG rules are evaluated in ascending numerical priority order. Evaluation stops when the first matching rule is identified. Rule priorities must therefore reflect the intended security policy and authorized exceptions.</p>
+
+                        <h4 class="" dir="auto" id="section-9">6. Implementation</h4>
+
+                        <h5 class="" dir="auto" id="section-10">Phase 1: Identify the Connectivity Problem</h5>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 1. Guided lab overview: allow HTTP, verify traffic, enable HTTPS (course material, not implementation evidence)." class="zoom" type="button">
+                                <img alt="Figure 1. Guided lab overview: allow HTTP, verify traffic, enable HTTPS (course material, not implementation evidence)." loading="lazy" src="../assets/azure-nsg-01.png"/>
+                            </button>
+                            <figcaption>Figure 1. Guided lab overview: allow HTTP, verify traffic, enable HTTPS (course material, not implementation evidence).</figcaption>
+                        </figure>
+                        <p class="" dir="auto">An attempt to access the hosted website was unsuccessful. The virtual machine's network security configuration was subsequently investigated.</p>
+
+                        <h5 class="" dir="auto" id="section-11">Phase 2: Review Existing Security Rules</h5>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 3. Subnet-associated NSG nsgkvpte; one subnet, zero NIC associations; SecurityBaseline deny at priority 100 and three default inbound rules." class="zoom" type="button">
+                                <img alt="Figure 3. Subnet-associated NSG nsgkvpte; one subnet, zero NIC associations; SecurityBaseline deny at priority 100 and three default inbound rules." loading="lazy" src="../assets/azure-nsg-03.png"/>
+                            </button>
+                            <figcaption>Figure 3. Subnet-associated NSG nsgkvpte; one subnet, zero NIC associations; SecurityBaseline deny at priority 100 and three default inbound rules.</figcaption>
+                        </figure>
+                        <p class="" dir="auto">The NSG was accessed through the following Azure portal navigation path:</p>
+                        <p class="" dir="auto">Virtual Machine → Networking → Network Settings</p>
+                        <p class="" dir="auto">The original notes reported that no inbound rule explicitly permitted the required web traffic.</p>
+
+                        <h5 class="" dir="auto" id="section-12">Phase 3: Configure HTTP Access</h5>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 4. Create port rule menu, selecting inbound rule." class="zoom" type="button">
+                                <img alt="Figure 4. Create port rule menu, selecting inbound rule." loading="lazy" src="../assets/azure-nsg-04.png"/>
+                            </button>
+                            <figcaption>Figure 4. Create port rule menu, selecting inbound rule.</figcaption>
+                        </figure>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 5. AllowWebTraffic: TCP 80, priority 110, source and destination Any, source port wildcard, Allow." class="zoom" type="button">
+                                <img alt="Figure 5. AllowWebTraffic: TCP 80, priority 110, source and destination Any, source port wildcard, Allow." loading="lazy" src="../assets/azure-nsg-05.png"/>
+                            </button>
+                            <figcaption>Figure 5. AllowWebTraffic: TCP 80, priority 110, source and destination Any, source port wildcard, Allow.</figcaption>
+                        </figure>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 7. Before change: SecurityBaseline 100, HTTP allow 110, HTTPS allow 120. Baseline port list is truncated; exact range cannot be confirmed." class="zoom" type="button">
+                                <img alt="Figure 7. Before change: SecurityBaseline 100, HTTP allow 110, HTTPS allow 120. Baseline port list is truncated; exact range cannot be confirmed." loading="lazy" src="../assets/azure-nsg-06.png"/>
+                            </button>
+                            <figcaption>Figure 7. Before change: SecurityBaseline 100, HTTP allow 110, HTTPS allow 120. Baseline port list is truncated; exact range cannot be confirmed.</figcaption>
+                        </figure>
+                        <p class="" dir="auto">An inbound port rule was created using the HTTP service option. The rule was added to permit the required web traffic. Following the configuration change, the website was reported as accessible.</p>
+
+                        <h5 class="" dir="auto" id="section-13">Phase 4: Examine HTTPS Rule Precedence</h5>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 8. After change: HTTP 110, HTTPS 120, SecurityBaseline moved to 300; both web rules precede baseline." class="zoom" type="button">
+                                <img alt="Figure 8. After change: HTTP 110, HTTPS 120, SecurityBaseline moved to 300; both web rules precede baseline." loading="lazy" src="../assets/azure-nsg-07.png"/>
+                            </button>
+                            <figcaption>Figure 8. After change: HTTP 110, HTTPS 120, SecurityBaseline moved to 300; both web rules precede baseline.</figcaption>
+                        </figure>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 6. HTTP status page loads; browser marks connection Not Secure." class="zoom" type="button">
+                                <img alt="Figure 6. HTTP status page loads; browser marks connection Not Secure." loading="lazy" src="../assets/azure-nsg-08.png"/>
+                            </button>
+                            <figcaption>Figure 6. HTTP status page loads; browser marks connection Not Secure.</figcaption>
+                        </figure>
+
+                        <figure>
+                            <button aria-label="Enlarge Figure 9. HTTPS status page loads but browser explicitly displays Not Secure; trusted TLS is not established." class="zoom" type="button">
+                                <img alt="Figure 9. HTTPS status page loads but browser explicitly displays Not Secure; trusted TLS is not established." loading="lazy" src="../assets/azure-nsg-09.png"/>
+                            </button>
+                            <figcaption>Figure 9. HTTPS status page loads but browser explicitly displays Not Secure; trusted TLS is not established.</figcaption>
+                        </figure>
+                        <p class="" dir="auto">The lab examined how a higher-priority deny rule could prevent HTTPS traffic from reaching the hosted application.</p>
+                        <p class="" dir="auto">The HTTPS allow rule priority was subsequently adjusted to take precedence over the conflicting deny rule. The original notes reported successful operation following the adjustment.</p>
+                        <p class="" dir="auto">Exact priority values and rule attributes require screenshot verification.</p>
+
+                        <h4 class="" dir="auto" id="section-14">7. Testing and Validation</h4>
+                        <p class="" dir="auto"><strong>Screenshot review findings:</strong> The initial screenshot shows HTTPS timing out, not HTTP. The final HTTPS screenshot shows a browser trust warning, so do not claim secure TLS. The change was to SecurityBaseline priority (100 to 300), not the HTTPS rule (which stayed at 120). Any-to-Any rules affect the subnet and should be narrowed for production. The truncated baseline port list prevents independent confirmation of its full match criteria.</p>
+                        <div class="table-scroll">
+                            <table class="simple-table" dir="ltr">
+                                <thead class="simple-table-header">
+                                    <tr dir="ltr">
+                                        <th class="simple-table-header-color simple-table-header">Test</th>
+                                        <th class="simple-table-header-color simple-table-header">Expected Result</th>
+                                        <th class="simple-table-header-color simple-table-header">Reported Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr dir="ltr">
+                                        <td class="">Website access before HTTP rule</td>
+                                        <td class="">Inaccessible under the documented policy</td>
+                                        <td class="">Page did not load</td>
+                                    </tr>
+                                    <tr dir="ltr">
+                                        <td class="">Website access after HTTP rule</td>
+                                        <td class="">Accessible if the application is listening</td>
+                                        <td class="">Page loaded</td>
+                                    </tr>
+                                    <tr dir="ltr">
+                                        <td class="">HTTPS with conflicting higher-priority deny</td>
+                                        <td class="">Denied</td>
+                                        <td class="">Blocking behavior documented</td>
+                                    </tr>
+                                    <tr dir="ltr">
+                                        <td class="">HTTPS after priority adjustment</td>
+                                        <td class="">Allowed if other requirements are satisfied</td>
+                                        <td class="">Successful operation reported</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="" dir="auto">These results are derived from the original written lab notes and require independent screenshot validation.</p>
+
+                        <h4 class="" dir="auto" id="section-15">8. Troubleshooting</h4>
+                        <p class="" dir="auto">The troubleshooting process followed a configuration-based investigation:</p>
+                        <ol class="numbered-list" dir="auto" start="1" type="1">
+                            <li>Identify the application connectivity issue.</li>
+                        </ol>
+                        <ol class="numbered-list" dir="auto" start="2" type="1">
+                            <li>Inspect the associated network security configuration.</li>
+                        </ol>
+                        <ol class="numbered-list" dir="auto" start="3" type="1">
+                            <li>Identify missing or conflicting security rules.</li>
+                        </ol>
+                        <ol class="numbered-list" dir="auto" start="4" type="1">
+                            <li>Apply a targeted configuration change.</li>
+                        </ol>
+                        <ol class="numbered-list" dir="auto" start="5" type="1">
+                            <li>Retest application connectivity.</li>
+                        </ol>
+                        <p class="" dir="auto">Additional troubleshooting methods for production environments include reviewing effective security rules, checking guest firewall settings, validating application listeners and using Azure Network Watcher.</p>
+
+                        <h4 class="" dir="auto" id="section-16">9. Security Considerations</h4>
+                        <p class="" dir="auto">NSGs should be configured according to least-privilege principles.</p>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Restricting source addresses where business requirements permit.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Allowing only necessary destination ports and protocols.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Reviewing both subnet-level and network-interface-level security controls.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Using HTTPS for sensitive web communications.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Avoiding unnecessary exposure of administrative services.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Documenting and approving exceptions to established security baselines.</li>
+                        </ul>
+                        <p class="" dir="auto">An HTTPS allow rule permits network traffic but does not independently establish TLS encryption or certificate validity.</p>
+
+                        <h4 class="" dir="auto" id="section-17">10. Lessons Learned</h4>
+                        <p class="" dir="auto">The lab reinforced several principles applicable to both cloud and traditional enterprise network security:</p>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Security policies directly influence application availability.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Rule precedence determines the outcome of conflicting policies.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">A nonmatching deny rule does not automatically permit traffic.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Configuration changes should be followed by validation.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Network access control is distinct from application-layer security.</li>
+                        </ul>
+
+                        <h4 class="" dir="auto" id="section-18">11. Conclusion</h4>
+                        <p class="" dir="auto">The exercise demonstrated foundational NSG configuration and troubleshooting within Microsoft Azure.</p>
+                        <p class="" dir="auto">The implementation provided practical experience in identifying network access restrictions, creating inbound security rules and understanding policy precedence.</p>
+                        <p class="" dir="auto">These skills provide a foundation for more advanced cloud security implementations involving workload segmentation, centralized firewalls and network security monitoring.</p>
+
+                        <h4 class="" dir="auto" id="section-19">12. References</h4>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc">Original Notion lab: Azure NSG.</li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview">Microsoft Learn: Network Security Groups</a></li>
+                        </ul>
+                        <ul class="bulleted-list" dir="auto">
+                            <li style="list-style-type:disc"><a href="https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-overview">Microsoft Learn: Azure Network Watcher</a></li>
+                        </ul>
+                    </div>
+                    <p></p>
+                </article>
+            </div>
+            <div class="pager">
+                <a class="btn" href="../index.html#projects">← All projects</a>
+                <a class="btn" href="azure-udr-nva.html">Next project →</a>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="wrap">
+                © 2026 Wayne Currie · Engineering Portfolio
+            </div>
+        </footer>
+
+        <!-- Image viewer -->
+        <dialog id="image-viewer">
+            <button id="close-image" type="button">
+                Close ✕
+            </button>
+            <img alt=""/>
+            <p></p>
+        </dialog>
+        <script>
+            // Open the screenshot viewer.
+            const viewer = document.getElementById('image-viewer');
+
+            document.querySelectorAll('.zoom').forEach(b => {
+                b.addEventListener('click', () => {
+                    const im = b.querySelector('img');
+                    viewer.querySelector('img').src = im.src;
+                    viewer.querySelector('img').alt = im.alt;
+                    viewer.querySelector('p').textContent = im.alt;
+                    viewer.showModal();
+                });
+            });
+
+            // Close using the button or the dialog backdrop.
+            document.getElementById('close-image').onclick = () => viewer.close();
+
+            viewer.addEventListener('click', e => {
+                if (e.target === viewer) viewer.close();
+            });
+        </script>
+    </body>
+</html>
