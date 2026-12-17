@@ -194,7 +194,7 @@ body > main > section,
 footer {
   border-bottom: 1px solid var(--line);
 }
-.hero + section,
+#services,
 #about {
   background: #0b192b;
   border-top: 1px solid var(--line);
@@ -489,5 +489,74 @@ article > img {
   }
   .small {
     justify-self: end;
+  }
+}
+
+.proof {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.proof .wrap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 20px 0;
+}
+.proof a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0;
+  font-size: 16px;
+}
+.proof a + a {
+  border-left: 1px solid #344863;
+  padding-left: clamp(18px, 4vw, 62px);
+}
+.proof span {
+  display: block;
+  color: #cedbed;
+  font-size: 14px;
+  font-weight: 400;
+}
+.proof svg {
+  flex: none;
+}
+.steps {
+  padding-left: 24px;
+  color: #c4d3e7;
+}
+.steps li {
+  padding: 6px;
+}
+.steps li::marker,
+.ticket dt {
+  color: var(--blue);
+  font-weight: 700;
+}
+.steps b {
+  color: white;
+}
+.ticket dd {
+  margin: 3px 0 16px;
+  color: #cedbed;
+}
+.ticket h3 {
+  margin: 0;
+}
+#handoff .label {
+  margin-top: 12px;
+}
+@media (max-width: 880px) {
+  .proof .wrap {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+  .proof a,
+  .proof a + a {
+    border: 0;
+    padding: 14px 0;
+  }
+  .proof a + a {
+    border-top: 1px solid var(--line);
   }
 }

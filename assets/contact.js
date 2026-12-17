@@ -3,10 +3,10 @@ form.hidden = false;
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const subject = document.querySelector("#service").value;
+  const reply = document.querySelector("#reply").value.trim();
   const body =
     document.querySelector("#requirements").value +
-    "\r\n\r\nPreferred contact: " +
-    document.querySelector("#reply").value;
+    (reply ? "\r\n\r\nPreferred contact: " + reply : "");
   location.href =
     document.querySelector("#email").href +
     "?subject=" +
