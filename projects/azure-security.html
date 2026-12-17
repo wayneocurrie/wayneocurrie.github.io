@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enterprise Azure Network Security Architecture | Wayne Currie</title>
+    <meta
+      name="description"
+      content="I routed both spokes through a Linux appliance. A packet capture shows the HTTP request and 200 OK reply on TCP 8080."
+    />
+    <link
+      rel="canonical"
+      href="https://waynecurrie.net/projects/azure-security.html"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      property="og:title"
+      content="Enterprise Azure Network Security Architecture | Wayne Currie"
+    />
+    <meta
+      property="og:description"
+      content="I routed both spokes through a Linux appliance. A packet capture shows the HTTP request and 200 OK reply on TCP 8080."
+    />
+    <meta
+      property="og:url"
+      content="https://waynecurrie.net/projects/azure-security.html"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:image"
+      content="https://waynecurrie.net/assets/share.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Wayne Currie, network and cloud security"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="../assets/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "url": "https://waynecurrie.net/projects/azure-security.html",
+        "name": "Enterprise Azure Network Security Architecture | Wayne Currie",
+        "description": "I routed both spokes through a Linux appliance. A packet capture shows the HTTP request and 200 OK reply on TCP 8080.",
+        "author": {
+          "@type": "Person",
+          "name": "Wayne Currie",
+          "jobTitle": "Network & Cloud Security Professional",
+          "url": "https://waynecurrie.net/",
+          "sameAs": [
+            "https://www.linkedin.com/in/wayne-currie/",
+            "https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body id="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="../index.html#home"
+          ><img src="../assets/mark.svg" width="38" height="42" alt="" />Wayne
+          Currie</a
+        ><a href="../index.html#services">Services</a
+        ><a href="../index.html#projects">Portfolio</a
+        ><a href="../index.html#about">About</a
+        ><a class="btn small" href="../index.html#contact"
+          >Contact
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M5 19 19 5M6 5h13v13" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="wrap report">
+        <a href="../index.html#projects">← Technical portfolio</a>
+        <div class="label">Independent lab · Azure</div>
+        <h1>Enterprise Azure Network Security Architecture</h1>
+        <strong>Azure · Linux · nftables</strong>
+        <details>
+          <summary>Report contents</summary>
+          <a href="#section-1">Executive summary</a
+          ><a href="#section-2">Business problem</a
+          ><a href="#section-3">Objectives and scope</a
+          ><a href="#section-4">Technical architecture</a
+          ><a href="#section-5">Design decisions</a
+          ><a href="#section-6">Implementation</a
+          ><a href="#section-7">Testing and validation</a
+          ><a href="#section-8">Troubleshooting</a
+          ><a href="#section-9">Security considerations</a
+          ><a href="#section-10">Limitations</a
+          ><a href="#section-11">Lessons learned</a
+          ><a href="#section-12">Conclusion</a
+          ><a href="#section-13">References</a>
+        </details>
+        <section id="section-1">
+          <h2>Executive summary</h2>
+          <p>
+            I routed both spokes through a Linux appliance. A packet capture
+            shows the HTTP request and 200 OK reply on TCP 8080.
+          </p>
+        </section>
+        <section id="section-2">
+          <h2>Business problem</h2>
+          <p>How can two isolated workloads share one test service?</p>
+        </section>
+        <section id="section-3">
+          <h2>Objectives and scope</h2>
+          <p>
+            Test a synthetic service between production and development lab VMs.
+            Compare the approved request with a different destination port and a
+            reverse connection.
+          </p>
+        </section>
+        <section id="section-4">
+          <h2>Technical architecture</h2>
+          <img
+            src="../assets/azure-security.svg"
+            alt="Production — Hub NVA — Development"
+          />
+          <p>
+            The hub (10.0.0.0/16) hosts an Ubuntu appliance at 10.0.1.4 and
+            Azure Bastion. The production client is 10.1.1.4 and the development
+            listener is 10.2.1.4. Both hub-side peerings showed Connected.
+          </p>
+        </section>
+        <section id="section-5">
+          <h2>Design decisions</h2>
+          <p>
+            Each workload subnet needs its own route to the opposite spoke so
+            that replies return through the stateful appliance. A fixed private
+            next hop keeps both route tables consistent.
+          </p>
+        </section>
+        <section id="section-6">
+          <h2>Implementation</h2>
+          <p>
+            I associated rt-prod and rt-dev with their respective subnets,
+            directed the opposite /16 to 10.0.1.4 and configured Linux IPv4
+            forwarding and nftables. Three subnet NSGs controlled access. A
+            temporary Python listener returned synthetic data.
+          </p>
+        </section>
+        <section id="section-7">
+          <h2>Testing and validation</h2>
+          <p>
+            Both effective routes showed Active. The client received DEV
+            APPLICATION REACHABLE. Separate capture and counter evidence
+            corroborate the exchange. TCP 8081 and development-initiated TCP
+            8080 each timed out after 5,002 ms.
+          </p>
+          <details>
+            <summary>View lab evidence (5)</summary>
+            <figure>
+              <a href="../assets/azure-security/prod-effective-route.png"
+                ><img
+                  alt="Production route to 10.2.0.0/16"
+                  loading="lazy"
+                  src="../assets/azure-security/prod-effective-route.png"
+              /></a>
+              <figcaption>Figure 1. Production route to 10.2.0.0/16</figcaption>
+            </figure>
+            <figure>
+              <a href="../assets/azure-security/dev-effective-route.png"
+                ><img
+                  alt="Development route to 10.1.0.0/16"
+                  loading="lazy"
+                  src="../assets/azure-security/dev-effective-route.png"
+              /></a>
+              <figcaption>
+                Figure 2. Development route to 10.1.0.0/16
+              </figcaption>
+            </figure>
+            <figure>
+              <a href="../assets/azure-security/tcp-8080-client-response.png"
+                ><img
+                  alt="Client receives the test response"
+                  loading="lazy"
+                  src="../assets/azure-security/tcp-8080-client-response.png"
+              /></a>
+              <figcaption>
+                Figure 3. Client receives the test response
+              </figcaption>
+            </figure>
+            <figure>
+              <a href="../assets/azure-security/nva-forwarding-counters.png"
+                ><img
+                  alt="Forward chain and aggregate counters"
+                  loading="lazy"
+                  src="../assets/azure-security/nva-forwarding-counters.png"
+              /></a>
+              <figcaption>
+                Figure 4. Forward chain and aggregate counters
+              </figcaption>
+            </figure>
+            <figure>
+              <a
+                href="../assets/azure-security/nva-bidirectional-packet-capture.png"
+                ><img
+                  alt="HTTP request and response captured at the NVA"
+                  loading="lazy"
+                  src="../assets/azure-security/nva-bidirectional-packet-capture.png"
+              /></a>
+              <figcaption>
+                Figure 5. HTTP request and response captured at the NVA
+              </figcaption>
+            </figure>
+          </details>
+        </section>
+        <section id="section-8">
+          <h2>Troubleshooting</h2>
+          <p>
+            An aggregate drop count cannot identify the rule responsible for a
+            timeout. Correlate a fresh connection with timestamped captures and
+            individual rule counters on each side.
+          </p>
+        </section>
+        <section id="section-9">
+          <h2>Security considerations</h2>
+          <p>
+            Bastion provided shell access. The HTTP payload was synthetic and
+            unencrypted. The policy review covered 13 custom IPv4 rules across
+            three effective-rule exports.
+          </p>
+        </section>
+        <section id="section-10">
+          <h2>Limitations</h2>
+          <p>
+            The saved Azure NIC forwarding setting, complete spoke-side peering
+            inventory and NAT Gateway egress remain unverified. The sample does
+            not establish universal path symmetry.
+          </p>
+        </section>
+        <section id="section-11">
+          <h2>Lessons learned</h2>
+          <p>
+            An effective route explains the intended next hop. A capture at that
+            hop adds evidence that application traffic actually crossed it.
+          </p>
+        </section>
+        <section id="section-12">
+          <h2>Conclusion</h2>
+          <p>
+            The sampled request and reply traversed the appliance. Attributing
+            each negative test to a specific control requires more evidence.
+          </p>
+        </section>
+        <section id="section-13">
+          <h2>References</h2>
+          <p>Source record · Azure Secure Hub-and-Spoke Architecture, revision b2e6662. Figures 1–5 are curated crops from the lab evidence.</p><a
+            href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+            >Microsoft Learn · Virtual network routing ↗</a
+          ><br /><a
+            href="https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+            >Microsoft Learn · Network security groups ↗</a
+          ><br />
+        </section>
+        <a href="../index.html#contact">Discuss a similar project →</a>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        © 2026 Wayne Currie <a href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

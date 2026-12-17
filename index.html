@@ -1,13 +1,568 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Technical Portfolio | Wayne Currie</title><link href="assets/style.css" rel="stylesheet"/></head><body><header><nav aria-label="Main navigation" class="wrap"><a class="logo" href="#home">WC<span>.</span></a><div class="navlinks"><a href="#home">Home</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></div></nav></header><main class="wrap">
-<section class="hero" id="home" style="border-top:0"><div class="eyebrow">Network Security Professional · BSc (Hons) · CCNA</div><h1>Wayne Currie</h1><div class="specialty">Network Security &amp; Engineering | Cloud Security | Zero Trust</div><p>Focused on securing enterprise network infrastructure and building reliable, scalable network environments. Exploring the intersection of networking, cloud infrastructure and cybersecurity through hands-on engineering projects.</p><div class="buttons"><a class="btn primary" href="#projects">Technical Projects</a><a class="btn" href="https://www.linkedin.com/in/wayne-currie/">LinkedIn Profile</a><!-- Add a resume PDF and replace the LinkedIn button if desired. --></div></section>
-<section id="projects"><div class="eyebrow">Independent technical labs</div><h2>Engineering portfolio</h2><p>Practical implementations exploring network architecture, security controls and traffic management.</p><div class="grid">
-<article class="card"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="6" rx="1" width="6" x="9" y="2"></rect><rect height="6" rx="1" width="6" x="2" y="16"></rect><rect height="6" rx="1" width="6" x="16" y="16"></rect><path d="M12 8v4H5v4m7-4h7v4"></path></svg><h3>Azure Hub-and-Spoke Architecture</h3><div class="tag">Cloud Networking</div><p>Virtual networks, VNet peering and inter-network connectivity.</p><a class="project-link" href="projects/azure-hub-spoke.html">View project documentation →</a></article>
-<article class="card"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z"></path><path d="m8 12 3 3 5-6"></path></svg><h3>Azure Network Security Groups</h3><div class="tag">Cloud Security</div><p>Network access control and traffic filtering using Azure NSGs.</p><a class="project-link" href="projects/azure-nsg.html">View project documentation →</a></article>
-<article class="card"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="5" cy="5" r="3"></circle><circle cx="19" cy="19" r="3"></circle><path d="M8 5h9a4 4 0 010 8H7a3 3 0 000 6h9"></path></svg><h3>Azure UDR &amp; NVA</h3><div class="tag">Cloud Routing</div><p>Custom routing and traffic steering through a network virtual appliance.</p><a class="project-link" href="projects/azure-udr-nva.html">View project documentation →</a></article>
-<article class="card"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M2 5h20v14H2zM2 10h20M2 14h20M8 5v5m8 0v4m-8 0v5"></path></svg><h3>Enterprise Perimeter Security &amp; DMZ</h3><div class="tag">Firewall Security</div><p>Simulated enterprise perimeter architecture using FortiGate.</p><a class="project-link" href="projects/enterprise-dmz.html">View technical report →</a></article>
-<article class="card"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="10" rx="3" width="20" x="2" y="8"></rect><path d="M7 8V3m10 5V3M6 13h1m4 0h1m4 0h1"></path></svg><h3>Multi-Area OSPF Enterprise Routing</h3><div class="tag">Network Engineering</div><p>Dynamic routing and inter-area connectivity using Cisco IOS.</p><a class="project-link" href="projects/multi-area-ospf.html">View technical report →</a></article>
-</div></section>
-<section id="about"><div class="eyebrow">About me</div><h2>Engineering with security in mind.</h2><p>I am a Network Security Professional with a background in network engineering, firewall administration, Zero Trust Network Access and security operations. I hold a Bachelor of Science (Hons) in Computer Networking and Security, with a major in Cyber Security, and the Cisco Certified Network Associate (CCNA) certification.</p><p>I actively develop and document independent technical projects to strengthen my capabilities in network security engineering, cloud infrastructure and security architecture.</p><div class="skills"><span>Network Security</span><span>Routing &amp; Switching</span><span>Firewall Administration</span><span>Microsoft Azure</span><span>Cloud Networking</span><span>ZTNA</span><span>SIEM</span><span>Network Segmentation</span></div></section>
-<section id="contact"><div class="eyebrow">Connect</div><h2>Let's connect.</h2><p>Open to professional networking and conversations about network engineering, infrastructure security and cloud technologies.</p><div class="buttons"><a class="btn primary" href="https://www.linkedin.com/in/wayne-currie/">Connect on LinkedIn</a></div></section>
-</main><footer><div class="wrap">© 2026 Wayne Currie · Engineering Portfolio</div></footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Wayne Currie | Network &amp; Cloud Security Professional in Jamaica
+    </title>
+    <meta
+      name="description"
+      content="Kingston-based CCNA network professional supporting businesses and MSPs remotely with firewall administration, Azure networking and network infrastructure security."
+    />
+    <link rel="canonical" href="https://waynecurrie.net/" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      property="og:title"
+      content="Wayne Currie | Network &amp; Cloud Security Professional in Jamaica"
+    />
+    <meta
+      property="og:description"
+      content="Kingston-based CCNA network professional supporting businesses and MSPs remotely with firewall administration, Azure networking and network infrastructure security."
+    />
+    <meta property="og:url" content="https://waynecurrie.net/" />
+    <meta property="og:type" content="profile" />
+    <meta
+      property="og:image"
+      content="https://waynecurrie.net/assets/share.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Wayne Currie, network and cloud security"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://waynecurrie.net/",
+        "name": "Wayne Currie | Network & Cloud Security Professional in Jamaica",
+        "description": "Kingston-based CCNA network professional supporting businesses and MSPs remotely with firewall administration, Azure networking and network infrastructure security.",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Wayne Currie",
+          "jobTitle": "Network & Cloud Security Professional",
+          "url": "https://waynecurrie.net/",
+          "sameAs": [
+            "https://www.linkedin.com/in/wayne-currie/",
+            "https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body id="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="brand" href="#home"
+          ><img src="assets/mark.svg" width="38" height="42" alt="" />Wayne
+          Currie</a
+        ><a href="#services">Services</a><a href="#projects">Portfolio</a
+        ><a href="#about">About</a
+        ><a class="btn small" href="#contact"
+          >Contact
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M5 19 19 5M6 5h13v13" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="hero wrap">
+        <div>
+          <div class="label">BSc (Hons) &nbsp; | &nbsp; CCNA</div>
+          <h1>Wayne Currie<span>.</span></h1>
+          <h2>Network &amp; Cloud Security Professional</h2>
+          <p>
+            I help businesses and managed service providers troubleshoot, secure
+            and optimize network infrastructure through firewall administration,
+            network engineering and Azure networking solutions.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#projects"
+              >View Technical Portfolio
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M4 12h16m-7-7 7 7-7 7" /></svg></a
+            ><a class="btn" href="#contact">Discuss Your Project</a>
+          </div>
+          <div class="location">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path
+                d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+              /></svg
+            >Kingston, Jamaica
+          </div>
+          <div class="remote">
+            Open to remote and international opportunities
+          </div>
+        </div>
+        <img src="assets/network.svg" width="560" height="490" alt="" />
+      </div>
+      <section id="services">
+        <div class="wrap block">
+          <div class="label">Services</div>
+          <h2>How I can help</h2>
+          <div class="grid">
+            <article class="pad">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6" />
+              </svg>
+              <h3>Firewall Administration</h3>
+              <p>
+                <b>Blocked traffic or unexpected access?</b> I review and
+                configure firewall policies and NAT, then trace access failures.
+              </p>
+              <p>
+                <strong>Deliverables</strong> A configuration record, rule
+                changes and test results.
+              </p>
+            </article>
+            <article class="pad">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path
+                  d="M9 2h6v6H9zM12 8v5H5v3m7-3h7v3M2 16h6v6H2zM16 16h6v6h-6z"
+                />
+              </svg>
+              <h3>Network Engineering</h3>
+              <p>
+                <b>Unreliable connections between sites or VLANs?</b> I
+                troubleshoot routing and switching, configure VLANs and apply
+                access control lists for segmentation.
+              </p>
+              <p>
+                <strong>Deliverables</strong> A network map, configuration notes
+                and connectivity checks.
+              </p>
+            </article>
+            <article class="pad">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path
+                  d="M6 19h12a5 5 0 0 0 0-10A7 7 0 0 0 5 9a5 5 0 0 0 1 10Z"
+                />
+              </svg>
+              <h3>Azure Networking</h3>
+              <p>
+                <b>Cloud workloads that cannot communicate?</b> I trace paths
+                across VNets, subnets and peering, checking Network Security
+                Groups, user-defined routes and network virtual appliances.
+              </p>
+              <p>
+                <strong>Deliverables</strong> A traffic flow diagram, route
+                analysis and validation steps.
+              </p>
+            </article>
+            <article class="pad">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+              </svg>
+              <h3>VPN and Secure Connectivity</h3>
+              <p>
+                <b>Remote users or branches losing access?</b> I assist with
+                IPsec configuration, troubleshoot site-to-site VPNs and support
+                Zero Trust Network Access.
+              </p>
+              <p>
+                <strong>Deliverables</strong> A record of tunnel settings,
+                diagnostic findings and retest steps.
+              </p>
+            </article>
+            <article class="pad">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M4 5h16M4 12h16M4 19h16M9 2v6M15 9v6M8 16v6" />
+              </svg>
+              <h3>Network Security Configuration Reviews</h3>
+              <p>
+                <b>Rules that grant more access than intended?</b> I assess
+                firewall rulebases and network access controls against
+                documented business needs.
+              </p>
+              <p>
+                <strong>Deliverables</strong> Prioritized recommendations and a
+                written remediation plan.
+              </p>
+            </article>
+            <article class="pad">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5" />
+              </svg>
+              <h3>Technical Documentation</h3>
+              <p>
+                <b>Infrastructure that is difficult to hand over?</b> I turn
+                configurations and troubleshooting findings into architecture
+                diagrams and infrastructure records.
+              </p>
+              <p>
+                <strong>Deliverables</strong> Standard operating procedures,
+                implementation reports and troubleshooting guides.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="projects">
+        <div class="wrap block">
+          <div class="label">Technical portfolio</div>
+          <h2>Featured engineering projects</h2>
+          <p>
+            These labs use test environments separate from my professional work.
+          </p>
+          <div class="grid">
+            <article>
+              <img
+                src="assets/azure-security.svg"
+                alt="Production — Hub NVA — Development"
+                loading="lazy"
+              />
+              <div class="pad">
+                <small>Independent lab · Azure</small>
+                <h3>Enterprise Azure Network Security Architecture</h3>
+                <strong>Azure · Linux · nftables</strong>
+                <p>
+                  How can two isolated workloads share one test service? I
+                  routed both spokes through a Linux appliance. A packet capture
+                  shows the HTTP request and 200 OK reply on TCP 8080.
+                </p>
+                <div class="links">
+                  <a
+                    href="projects/azure-security.html"
+                    aria-label="Read report on Enterprise Azure Network Security Architecture"
+                    >Read report →</a
+                  ><a
+                    href="projects/azure-security.html#section-7"
+                    >Test evidence ↓</a
+                  >
+                </div>
+              </div>
+            </article>
+            <article>
+              <img
+                src="assets/enterprise-dmz.svg"
+                alt="Private WAN — FortiGate — DMZ server with LAN on port2"
+                loading="lazy"
+              />
+              <div class="pad">
+                <small>Independent lab</small>
+                <h3>Enterprise Perimeter Security and DMZ Architecture</h3>
+                <strong>FortiGate · VLAN · NAT</strong>
+                <p>
+                  How should a web server be separated from an internal LAN? I
+                  separated three zones and configured an HTTP virtual IP.
+                  Direct HTTP worked. Three DMZ probes to the LAN switch went
+                  unanswered.
+                </p>
+                <div class="links">
+                  <a
+                    href="projects/enterprise-dmz.html"
+                    aria-label="Read report on Enterprise Perimeter Security and DMZ Architecture"
+                    >Read report →</a
+                  ><a
+                    href="https://github.com/wayneocurrie/wayneocurrie.github.io/blob/main/projects/enterprise-dmz.html"
+                    >Report source ↗</a
+                  >
+                </div>
+              </div>
+            </article>
+            <article>
+              <img
+                src="assets/multi-area-ospf.svg"
+                alt="Area 100 — Area 0 — Area 200"
+                loading="lazy"
+              />
+              <div class="pad">
+                <small>Independent lab</small>
+                <h3>Multi-Area OSPF Enterprise Routing</h3>
+                <strong>Cisco IOS · OSPFv2</strong>
+                <p>
+                  Why is a branch LAN missing from the routing table? I
+                  corrected the branch router’s OSPF network match. R1 shows two
+                  FULL neighbors. Three of four server probes returned.
+                </p>
+                <div class="links">
+                  <a
+                    href="projects/multi-area-ospf.html"
+                    aria-label="Read report on Multi-Area OSPF Enterprise Routing"
+                    >Read report →</a
+                  ><a
+                    href="https://github.com/wayneocurrie/wayneocurrie.github.io/blob/main/projects/multi-area-ospf.html"
+                    >Report source ↗</a
+                  >
+                </div>
+              </div>
+            </article>
+          </div>
+          <h3 class="sub">Azure fundamentals</h3>
+          <div class="grid">
+            <article>
+              <img
+                src="assets/azure-hub-spoke.svg"
+                alt="Spoke 1 — Hub VNet — Spoke 2"
+                loading="lazy"
+              />
+              <div class="pad">
+                <small>Independent lab · Hosted sandbox · Azure</small>
+                <h3>Azure Hub-and-Spoke Architecture</h3>
+                <strong>Azure · VNet peering · ICMP</strong>
+                <p>
+                  Can a shared hub reach two private workloads? I paired each
+                  spoke with the hub. Hub probes changed from total loss to 3/3
+                  and 4/4 replies.
+                </p>
+                <div class="links">
+                  <a
+                    href="projects/azure-hub-spoke.html"
+                    aria-label="Read report on Azure Hub-and-Spoke Architecture"
+                    >Read report →</a
+                  ><a
+                    href="https://github.com/wayneocurrie/wayneocurrie.github.io/blob/main/projects/azure-hub-spoke.html"
+                    >Report source ↗</a
+                  >
+                </div>
+              </div>
+            </article>
+            <article>
+              <img
+                src="assets/azure-nsg.svg"
+                alt="Browser — Subnet NSG — Web VM"
+                loading="lazy"
+              />
+              <div class="pad">
+                <small>Guided lab</small>
+                <h3>Azure Network Security Groups</h3>
+                <strong>Azure · NSG · TCP</strong>
+                <p>
+                  Which inbound rules take precedence for web traffic? I moved a
+                  baseline deny behind two web rules. The final rule list places
+                  TCP 80 and 443 first. The status page rendered.
+                </p>
+                <div class="links">
+                  <a
+                    href="projects/azure-nsg.html"
+                    aria-label="Read report on Azure Network Security Groups"
+                    >Read report →</a
+                  ><a
+                    href="https://github.com/wayneocurrie/wayneocurrie.github.io/blob/main/projects/azure-nsg.html"
+                    >Report source ↗</a
+                  >
+                </div>
+              </div>
+            </article>
+            <article>
+              <img
+                src="assets/azure-udr-nva.svg"
+                alt="User VM — Appliance — Server VM"
+                loading="lazy"
+              />
+              <div class="pad">
+                <small>Guided lab</small>
+                <h3>Azure UDR and NVA</h3>
+                <strong>Azure · UDR · Tracert</strong>
+                <p>
+                  Does server traffic take the intended appliance path? I
+                  applied a custom route to the user subnet. The trace reached
+                  10.0.1.4 via 10.0.2.4.
+                </p>
+                <div class="links">
+                  <a
+                    href="projects/azure-udr-nva.html"
+                    aria-label="Read report on Azure UDR and NVA"
+                    >Read report →</a
+                  ><a
+                    href="https://github.com/wayneocurrie/wayneocurrie.github.io/blob/main/projects/azure-udr-nva.html"
+                    >Report source ↗</a
+                  >
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="about">
+        <div class="wrap block split">
+          <div>
+            <div class="label">About</div>
+            <h2>Professional background</h2>
+            <p>
+              Based in Kingston, Jamaica, I support enterprise networks across
+              multiple markets. My work includes firewall administration,
+              network troubleshooting, Zero Trust Network Access and security
+              operations.
+            </p>
+          </div>
+          <div>
+            <h3>Cisco Certified Network Associate</h3>
+            <a
+              href="https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
+              >Verify CCNA on Credly ↗</a
+            >
+            <h3>BSc (Hons) in Computer Networking and Security</h3>
+            <p>Major in Cyber Security</p>
+          </div>
+        </div>
+      </section>
+      <section id="contact">
+        <div class="wrap block split">
+          <div>
+            <div class="label">Contact</div>
+            <h2>Discuss your project</h2>
+            <p>
+              Tell me what needs to change, who is affected and your preferred
+              timeline. For remote opportunities, include your time zone.
+            </p>
+            <a id="email" href="mailto:wocurrie@proton.me">wocurrie@proton.me</a
+            ><br /><a href="https://www.linkedin.com/in/wayne-currie/"
+              >Connect on LinkedIn ↗</a
+            >
+          </div>
+          <form hidden>
+            <label
+              >Service<select id="service">
+                <option>General project inquiry</option>
+                <option>Firewall Administration</option>
+                <option>Network Engineering</option>
+                <option>Azure Networking</option>
+                <option>VPN and Secure Connectivity</option>
+                <option>Network Security Configuration Reviews</option>
+                <option>Technical Documentation</option>
+              </select></label
+            ><label
+              >Project requirements<textarea
+                id="requirements"
+                maxlength="650"
+                rows="5"
+                required
+              ></textarea></label
+            ><label
+              >Preferred contact information<input
+                id="reply"
+                maxlength="120"
+                required
+                placeholder="Email or phone with country code"
+            /></label>
+            <p>
+              Leave out credentials and sensitive network details. Review and
+              send the draft in your email app.
+            </p>
+            <button class="btn primary">
+              Open email draft
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+      <script src="assets/contact.js"></script>
+    </main>
+    <footer>
+      <div class="wrap">
+        © 2026 Wayne Currie <a href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>
