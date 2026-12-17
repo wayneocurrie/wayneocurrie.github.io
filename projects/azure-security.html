@@ -105,7 +105,6 @@
           ><a href="#section-7">Testing and validation</a
           ><a href="#section-8">Troubleshooting</a
           ><a href="#section-9">Security considerations</a
-          ><a href="#section-10">Limitations</a
           ><a href="#section-11">Lessons learned</a
           ><a href="#section-12">Conclusion</a
           ><a href="#section-13">References</a>
@@ -166,8 +165,8 @@
             corroborate the exchange. TCP 8081 and development-initiated TCP
             8080 each timed out after 5,002 ms.
           </p>
-          <details>
-            <summary>View lab evidence (5)</summary>
+          <details open>
+            <summary>Lab evidence (5)</summary>
             <figure>
               <a href="../assets/azure-security/prod-effective-route.png"
                 ><img
@@ -238,14 +237,6 @@
             Bastion provided shell access. The HTTP payload was synthetic and
             unencrypted. The policy review covered 13 custom IPv4 rules across
             three effective-rule exports.
-          </p>
-        </section>
-        <section id="section-10">
-          <h2>Limitations</h2>
-          <p>
-            The saved Azure NIC forwarding setting, complete spoke-side peering
-            inventory and NAT Gateway egress remain unverified. The sample does
-            not establish universal path symmetry.
           </p>
         </section>
         <section id="section-11">
