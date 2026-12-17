@@ -558,3 +558,34 @@ article > img {
     border-top: 1px solid var(--line);
   }
 }
+.profile {
+  display: grid;
+  grid-template-columns: minmax(170px, 22%) 1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 60px);
+}
+.portrait {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid #54759c;
+}
+@media (max-width: 960px) {
+  .profile {
+    grid-template-columns: 29% 1fr;
+  }
+  .portrait {
+    grid-row: span 2;
+    align-self: start;
+  }
+}
+@media (max-width: 650px) {
+  .profile {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .portrait {
+    width: min(52%, 200px);
+    margin-bottom: 12px;
+  }
+}
