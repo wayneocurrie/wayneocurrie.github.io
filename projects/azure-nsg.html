@@ -103,8 +103,6 @@
           ><a href="#section-5">Design decisions</a
           ><a href="#section-6">Implementation</a
           ><a href="#section-7">Testing and validation</a
-          ><a href="#section-8">Troubleshooting</a
-          ><a href="#section-9">Security considerations</a
           ><a href="#section-11">Lessons learned</a
           ><a href="#section-12">Conclusion</a
           ><a href="#section-13">References</a>
@@ -224,22 +222,6 @@
               </figcaption>
             </figure>
           </details>
-        </section>
-        <section id="section-8">
-          <h2>Troubleshooting</h2>
-          <p>
-            The baseline port list is truncated. Its exact overlap with 443
-            cannot be confirmed. Inspect full effective rules and test a new TCP
-            session before attributing a failure to that deny.
-          </p>
-        </section>
-        <section id="section-9">
-          <h2>Security considerations</h2>
-          <p>
-            Any source and Any destination broaden exposure across applicable
-            resources on the allowed ports. Restrict clients and targets and
-            validate the certificate chain and hostname independently.
-          </p>
         </section>
         <section id="section-11">
           <h2>Lessons learned</h2>

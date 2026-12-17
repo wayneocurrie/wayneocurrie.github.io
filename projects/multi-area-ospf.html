@@ -103,8 +103,6 @@
           ><a href="#section-5">Design decisions</a
           ><a href="#section-6">Implementation</a
           ><a href="#section-7">Testing and validation</a
-          ><a href="#section-8">Troubleshooting</a
-          ><a href="#section-9">Security considerations</a
           ><a href="#section-11">Lessons learned</a
           ><a href="#section-12">Conclusion</a
           ><a href="#section-13">References</a>
@@ -307,26 +305,6 @@ router ospf 1
               </figcaption>
             </figure>
           </details>
-        </section>
-        <section id="section-8">
-          <h2>Troubleshooting</h2>
-          <p>
-            The original R2 statement selected 10.0.12.0/24, excluding
-            10.0.13.2. Both the network and wildcard changed. An excluded
-            interface cannot explain a persistent INIT state on its own. The
-            recorded clear ip ospf process resets adjacencies and can interrupt
-            traffic. Check interface membership and neighbors before considering
-            a planned restart.
-          </p>
-        </section>
-        <section id="section-9">
-          <h2>Security considerations</h2>
-          <p>
-            The explicit IDs control selection. The matching loopbacks use
-            publicly allocated addresses in an isolated simulation. Use unique,
-            organization-controlled addressing for routed loopbacks to avoid
-            collisions.
-          </p>
         </section>
         <section id="section-11">
           <h2>Lessons learned</h2>
