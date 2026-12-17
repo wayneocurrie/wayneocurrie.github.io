@@ -3,10 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Azure Hub-and-Spoke Architecture | Wayne Currie</title>
+    <title>
+      Azure VNet Peering Lab | Hub-and-Spoke Connectivity | Wayne Currie
+    </title>
     <meta
       name="description"
-      content="I paired each spoke with the hub. Hub probes changed from total loss to 3/3 and 4/4 replies."
+      content="Compare ICMP tests before and after Azure VNet peering. See the two hub links, private spoke addresses and packet counts."
     />
     <link
       rel="canonical"
@@ -19,11 +21,11 @@
     />
     <meta
       property="og:title"
-      content="Azure Hub-and-Spoke Architecture | Wayne Currie"
+      content="Azure VNet Peering Lab | Hub-and-Spoke Connectivity | Wayne Currie"
     />
     <meta
       property="og:description"
-      content="I paired each spoke with the hub. Hub probes changed from total loss to 3/3 and 4/4 replies."
+      content="Compare ICMP tests before and after Azure VNet peering. See the two hub links, private spoke addresses and packet counts."
     />
     <meta
       property="og:url"
@@ -46,8 +48,8 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "url": "https://waynecurrie.net/projects/azure-hub-spoke.html",
-        "name": "Azure Hub-and-Spoke Architecture | Wayne Currie",
-        "description": "I paired each spoke with the hub. Hub probes changed from total loss to 3/3 and 4/4 replies.",
+        "name": "Azure VNet Peering Lab | Hub-and-Spoke Connectivity | Wayne Currie",
+        "description": "Compare ICMP tests before and after Azure VNet peering. See the two hub links, private spoke addresses and packet counts.",
         "author": {
           "@type": "Person",
           "name": "Wayne Currie",
@@ -56,8 +58,11 @@
           "sameAs": [
             "https://www.linkedin.com/in/wayne-currie/",
             "https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
-          ]
-        }
+          ],
+          "@id": "https://waynecurrie.net/#wayne-currie"
+        },
+        "headline": "Azure Hub-and-Spoke Architecture",
+        "image": "https://waynecurrie.net/assets/share.png"
       }
     </script>
   </head>
@@ -221,7 +226,12 @@
             >Microsoft Learn · Spoke connectivity ↗</a
           >
         </section>
-        <a href="../index.html#contact">Discuss a similar project →</a>
+        <p>
+          <a href="../remote-network-support.html#azure"
+            >Azure networking support</a
+          >
+          · <a href="../index.html#contact">Discuss a similar project →</a>
+        </p>
       </div>
     </main>
     <footer>

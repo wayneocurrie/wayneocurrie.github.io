@@ -3,10 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Enterprise Azure Network Security Architecture | Wayne Currie</title>
+    <title>
+      Azure Network Security Lab | Hub-and-Spoke Routing | Wayne Currie
+    </title>
     <meta
       name="description"
-      content="I routed both spokes through a Linux appliance. A packet capture shows the HTTP request and 200 OK reply on TCP 8080."
+      content="Follow a TCP 8080 request and reply through a Linux virtual appliance in Azure using effective routes, nftables counters and a packet capture."
     />
     <link
       rel="canonical"
@@ -19,11 +21,11 @@
     />
     <meta
       property="og:title"
-      content="Enterprise Azure Network Security Architecture | Wayne Currie"
+      content="Azure Network Security Lab | Hub-and-Spoke Routing | Wayne Currie"
     />
     <meta
       property="og:description"
-      content="I routed both spokes through a Linux appliance. A packet capture shows the HTTP request and 200 OK reply on TCP 8080."
+      content="Follow a TCP 8080 request and reply through a Linux virtual appliance in Azure using effective routes, nftables counters and a packet capture."
     />
     <meta
       property="og:url"
@@ -46,8 +48,8 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "url": "https://waynecurrie.net/projects/azure-security.html",
-        "name": "Enterprise Azure Network Security Architecture | Wayne Currie",
-        "description": "I routed both spokes through a Linux appliance. A packet capture shows the HTTP request and 200 OK reply on TCP 8080.",
+        "name": "Azure Network Security Lab | Hub-and-Spoke Routing | Wayne Currie",
+        "description": "Follow a TCP 8080 request and reply through a Linux virtual appliance in Azure using effective routes, nftables counters and a packet capture.",
         "author": {
           "@type": "Person",
           "name": "Wayne Currie",
@@ -56,8 +58,11 @@
           "sameAs": [
             "https://www.linkedin.com/in/wayne-currie/",
             "https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
-          ]
-        }
+          ],
+          "@id": "https://waynecurrie.net/#wayne-currie"
+        },
+        "headline": "Enterprise Azure Network Security Architecture",
+        "image": "https://waynecurrie.net/assets/share.png"
       }
     </script>
   </head>
@@ -237,7 +242,11 @@
         </section>
         <section id="section-13">
           <h2>References</h2>
-          <p>Source record · Azure Secure Hub-and-Spoke Architecture, revision b2e6662. Figures 1–5 are curated crops from the lab evidence.</p><a
+          <p>
+            Source record · Azure Secure Hub-and-Spoke Architecture, revision
+            b2e6662. Figures 1–5 are curated crops from the lab evidence.
+          </p>
+          <a
             href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
             >Microsoft Learn · Virtual network routing ↗</a
           ><br /><a
@@ -245,7 +254,12 @@
             >Microsoft Learn · Network security groups ↗</a
           ><br />
         </section>
-        <a href="../index.html#contact">Discuss a similar project →</a>
+        <p>
+          <a href="../remote-network-support.html#azure"
+            >Azure networking support</a
+          >
+          · <a href="../index.html#contact">Discuss a similar project →</a>
+        </p>
       </div>
     </main>
     <footer>

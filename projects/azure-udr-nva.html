@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Azure UDR and NVA | Wayne Currie</title>
+    <title>Azure User-Defined Routes and NVA Lab | Wayne Currie</title>
     <meta
       name="description"
-      content="I applied a custom route to the user subnet. The trace reached 10.0.1.4 via 10.0.2.4."
+      content="Trace a user-to-server path through an Azure network virtual appliance. See the route prefix, subnet association and traceroute evidence."
     />
     <link
       rel="canonical"
@@ -17,10 +17,13 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <meta property="og:title" content="Azure UDR and NVA | Wayne Currie" />
+    <meta
+      property="og:title"
+      content="Azure User-Defined Routes and NVA Lab | Wayne Currie"
+    />
     <meta
       property="og:description"
-      content="I applied a custom route to the user subnet. The trace reached 10.0.1.4 via 10.0.2.4."
+      content="Trace a user-to-server path through an Azure network virtual appliance. See the route prefix, subnet association and traceroute evidence."
     />
     <meta
       property="og:url"
@@ -43,8 +46,8 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "url": "https://waynecurrie.net/projects/azure-udr-nva.html",
-        "name": "Azure UDR and NVA | Wayne Currie",
-        "description": "I applied a custom route to the user subnet. The trace reached 10.0.1.4 via 10.0.2.4.",
+        "name": "Azure User-Defined Routes and NVA Lab | Wayne Currie",
+        "description": "Trace a user-to-server path through an Azure network virtual appliance. See the route prefix, subnet association and traceroute evidence.",
         "author": {
           "@type": "Person",
           "name": "Wayne Currie",
@@ -53,8 +56,11 @@
           "sameAs": [
             "https://www.linkedin.com/in/wayne-currie/",
             "https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
-          ]
-        }
+          ],
+          "@id": "https://waynecurrie.net/#wayne-currie"
+        },
+        "headline": "Azure UDR and NVA",
+        "image": "https://waynecurrie.net/assets/share.png"
       }
     </script>
   </head>
@@ -232,7 +238,12 @@
             >Microsoft Learn · Virtual network routing ↗</a
           >
         </section>
-        <a href="../index.html#contact">Discuss a similar project →</a>
+        <p>
+          <a href="../remote-network-support.html#azure"
+            >Azure networking support</a
+          >
+          · <a href="../index.html#contact">Discuss a similar project →</a>
+        </p>
       </div>
     </main>
     <footer>

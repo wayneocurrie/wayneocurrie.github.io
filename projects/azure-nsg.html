@@ -3,10 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Azure Network Security Groups | Wayne Currie</title>
+    <title>
+      Azure NSG Rule Priority Lab | HTTP and HTTPS Access | Wayne Currie
+    </title>
     <meta
       name="description"
-      content="I moved a baseline deny behind two web rules. The final rule list places TCP 80 and 443 first. The status page rendered."
+      content="See how changing the priority of an Azure Network Security Group deny rule affects the order of inbound HTTP and HTTPS rules."
     />
     <link
       rel="canonical"
@@ -19,11 +21,11 @@
     />
     <meta
       property="og:title"
-      content="Azure Network Security Groups | Wayne Currie"
+      content="Azure NSG Rule Priority Lab | HTTP and HTTPS Access | Wayne Currie"
     />
     <meta
       property="og:description"
-      content="I moved a baseline deny behind two web rules. The final rule list places TCP 80 and 443 first. The status page rendered."
+      content="See how changing the priority of an Azure Network Security Group deny rule affects the order of inbound HTTP and HTTPS rules."
     />
     <meta
       property="og:url"
@@ -46,8 +48,8 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "url": "https://waynecurrie.net/projects/azure-nsg.html",
-        "name": "Azure Network Security Groups | Wayne Currie",
-        "description": "I moved a baseline deny behind two web rules. The final rule list places TCP 80 and 443 first. The status page rendered.",
+        "name": "Azure NSG Rule Priority Lab | HTTP and HTTPS Access | Wayne Currie",
+        "description": "See how changing the priority of an Azure Network Security Group deny rule affects the order of inbound HTTP and HTTPS rules.",
         "author": {
           "@type": "Person",
           "name": "Wayne Currie",
@@ -56,8 +58,11 @@
           "sameAs": [
             "https://www.linkedin.com/in/wayne-currie/",
             "https://www.credly.com/badges/1412b31e-e62c-4f63-9a41-8f12dbbb82ce/public_url"
-          ]
-        }
+          ],
+          "@id": "https://waynecurrie.net/#wayne-currie"
+        },
+        "headline": "Azure Network Security Groups",
+        "image": "https://waynecurrie.net/assets/share.png"
       }
     </script>
   </head>
@@ -244,7 +249,12 @@
             >Microsoft Learn · Network security groups ↗</a
           >
         </section>
-        <a href="../index.html#contact">Discuss a similar project →</a>
+        <p>
+          <a href="../remote-network-support.html#azure"
+            >Azure networking support</a
+          >
+          · <a href="../index.html#contact">Discuss a similar project →</a>
+        </p>
       </div>
     </main>
     <footer>
