@@ -143,28 +143,33 @@
             development labels identify test networks.
           </p>
           <article class="pad ticket">
-            <h3>Verify the path between two Azure workloads</h3>
+            <h3>Azure connectivity check · Production to development</h3>
             <dl>
-              <dt>Finding</dt>
+              <dt>Expected behavior</dt>
               <dd>
-                The test client reached the development web service on TCP 8080.
-                The request and reply both passed through the hub appliance.
+                Allow the production client to reach the development web service
+                on TCP 8080 through the hub appliance. Allow replies, but block
+                new connections from development to production and requests
+                to the development server on TCP 8081.
               </dd>
-              <dt>Evidence</dt>
+              <dt>Result</dt>
               <dd>
-                Both effective routes pointed to 10.0.1.4. The appliance capture
-                recorded an HTTP GET and a 200 OK response.
+                The approved request succeeded. The hub appliance captured the
+                HTTP request from 10.1.1.4 to 10.2.1.4 on TCP 8080 and the
+                server’s 200 OK reply.
               </dd>
-              <dt>Open question</dt>
+              <dt>Access checks</dt>
               <dd>
-                The alternate port and reverse connection tests timed out. The
-                aggregate drop count cannot identify which rule stopped either
-                attempt.
+                Both attempts expected to be blocked timed out after about five
+                seconds. One targeted TCP 8081 on the development server. The
+                other started a new connection from development to production
+                on TCP 8080.
               </dd>
-              <dt>Recommended next check</dt>
+              <dt>Assessment</dt>
               <dd>
-                Repeat each test separately and compare timestamps with
-                individual rule counters and packet captures.
+                The observed results matched the intended behavior. The
+                timeouts alone do not establish where or why the connections
+                failed.
               </dd>
             </dl>
             <a href="projects/azure-security.html#section-7"

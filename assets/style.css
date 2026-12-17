@@ -170,9 +170,14 @@ p {
   flex-wrap: wrap;
   margin-bottom: 26px;
 }
+.hero-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
 .location,
 .remote {
-  display: inline-flex;
   color: #becee2;
   font-size: 14px;
   gap: 7px;
@@ -187,7 +192,6 @@ p {
   height: 7px;
   border-radius: 50%;
   background: #52dcbb;
-  margin: 0 4px 0 18px;
 }
 header,
 body > main > section,
@@ -360,12 +364,6 @@ figure {
   }
   .hero {
     grid-template-columns: 60% 40%;
-  }
-  .remote:before {
-    margin-left: 5px;
-  }
-  .remote {
-    display: flex;
   }
   .actions .btn {
     padding: 11px;
